@@ -1,15 +1,17 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>CONTROLE DE SAÍDAS DE CARRETAS - PORTO</title>
+  <title>Controle de Saídas de Carretas - Porto</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Font Awesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  <!-- Google Fonts: Inter -->
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <!-- Google Fonts: IBM Plex Sans, Barlow Semi Condensed e IBM Plex Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700;800&family=IBM+Plex+Mono:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <!-- Biblioteca docx para geração real de arquivo .docx -->
   <script src="https://unpkg.com/docx@8.5.0/build/index.umd.js"></script>
   <!-- FileSaver.js para download -->
@@ -17,26 +19,13 @@
 
   <script>
     tailwind.config = {
+      darkMode: 'class',
       theme: {
         extend: {
-          fontFamily: { sans: ['Inter', 'sans-serif'] },
-          colors: {
-            port: {
-              header: '#13263a',
-              headerBorder: '#23384d',
-              bg: '#10151c',
-              card: '#1a2029',
-              cardAlt: '#242d3a',
-              cardHover: '#2f3b4c',
-              border: '#2c3644',
-              input: '#131820',
-              inputBorder: '#2f3a4a',
-              orange: '#60a5fa',
-              orangeHover: '#3b82f6',
-              accent: '#60a5fa',
-              ok: '#1d8a68',
-              danger: '#dc2626'
-            }
+          fontFamily: {
+            sans: ['"IBM Plex Sans"', 'sans-serif'],
+            display: ['"Barlow Semi Condensed"', 'sans-serif'],
+            mono: ['"IBM Plex Mono"', 'monospace']
           }
         }
       }
@@ -44,733 +33,595 @@
   </script>
 
   <style>
+    :root {
+      /* Modo Claro (alto contraste para uso no sol do porto) */
+      --bg-page: #f4f6f8;
+      --bg-header: #13263a;
+      --border-header: #23384d;
+      --bg-card: #ffffff;
+      --bg-card-alt: #eef2f6;
+      --border-card: #cbd5e1;
+      --text-main: #0f172a;
+      --text-secondary: #334155;
+      --text-placeholder: #64748b;
+      --bg-input: #ffffff;
+      --border-input: #94a3b8;
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.1);
+      --ok: #1d8a68;
+      --ok-hover: #177356;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+    }
+
+    html.dark {
+      /* Modo Escuro (inspirado no Cargo Survey V7.0) */
+      --bg-page: #10151c;
+      --bg-header: #13263a;
+      --border-header: #23384d;
+      --bg-card: #1a2029;
+      --bg-card-alt: #242d3a;
+      --border-card: #2c3644;
+      --text-main: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-placeholder: #94a3b8;
+      --bg-input: #131820;
+      --border-input: #475569;
+      --accent: #60a5fa;
+      --accent-soft: rgba(96, 165, 250, 0.14);
+      --ok: #1d8a68;
+      --ok-hover: #187558;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+    }
+
     * {
-      text-transform: uppercase;
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
     }
 
     body {
-      background-color: #10151c;
-      color: #f1f5f9;
-      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-family: 'IBM Plex Sans', sans-serif;
+      font-size: 15px;
+      line-height: 1.45;
       overflow-x: hidden;
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
 
-    input, textarea, select {
-      text-transform: uppercase !important;
-      background-color: #131820 !important;
-      border-color: #2f3a4a !important;
-      color: #f1f5f9 !important;
+    .app-header,
+    .app-footer {
+      background-color: var(--bg-header);
+      border-color: var(--border-header);
     }
 
-    input:focus, textarea:focus, select:focus {
-      border-color: #60a5fa !important;
-      box-shadow: 0 0 0 2px rgba(96, 165, 250, 0.25) !important;
+    .app-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-card);
     }
 
-    /* Estilo customizado para inputs de data/hora no tema escuro */
-    input[type="date"]::-webkit-calendar-picker-indicator,
-    input[type="datetime-local"]::-webkit-calendar-picker-indicator {
-      filter: invert(0.85) sepia(0.2) saturate(3) hue-rotate(190deg);
+    .app-card-alt {
+      background-color: var(--bg-card-alt);
+      border: 1px solid var(--border-card);
+    }
+
+    .app-label {
+      color: var(--text-main);
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .app-helper {
+      color: var(--text-secondary);
+      font-size: 14px;
+    }
+
+    .app-input {
+      background-color: var(--bg-input);
+      border: 1.5px solid var(--border-input);
+      color: var(--text-main);
+      font-size: 15px;
+      min-height: 48px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .app-input::placeholder {
+      color: var(--text-placeholder);
+      font-size: 14px;
+      text-transform: none;
+    }
+
+    .app-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    /* Dados digitados em CAPSLOCK sem forçar placeholders ou rótulos */
+    .caps-value {
+      text-transform: uppercase;
+    }
+
+    .caps-value::placeholder {
+      text-transform: none;
+    }
+
+    .font-display {
+      font-family: 'Barlow Semi Condensed', sans-serif;
+    }
+
+    .font-mono-id {
+      font-family: 'IBM Plex Mono', monospace;
+      letter-spacing: 0.04em;
+    }
+
+    html.dark input[type="date"]::-webkit-calendar-picker-indicator {
+      filter: invert(0.9) brightness(1.1);
       cursor: pointer;
     }
 
-    /* Animação suave para expansão de slots de fotos */
+    .touch-btn {
+      min-height: 48px;
+      font-family: 'Barlow Semi Condensed', sans-serif;
+    }
+
     .photo-slot {
-      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-      animation: fadeInScale 0.25s ease-out forwards;
-    }
-
-    @keyframes fadeInScale {
-      from { opacity: 0; transform: scale(0.95); }
-      to { opacity: 1; transform: scale(1); }
-    }
-
-    /* Scrollbar discreta */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #10151c;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #2c3644;
-      border-radius: 9999px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #60a5fa;
+      transition: border-color 0.2s ease, transform 0.15s ease;
     }
   </style>
 </head>
 <body class="min-h-screen pb-28">
 
-  <!-- CABEÇALHO FIXO COM PROGRESSO -->
-  <header class="sticky top-0 z-40 bg-port-header/95 backdrop-blur-md border-b border-port-headerBorder shadow-lg">
-    <div class="max-w-6xl mx-auto px-4 py-3">
-      <div class="flex items-center justify-between gap-3">
-        <div class="flex items-center gap-3 min-w-0">
-          <div class="w-10 h-10 rounded-xl bg-sky-500/15 border border-sky-400/30 text-sky-400 flex items-center justify-center shrink-0">
-            <i class="fa-solid fa-truck-moving text-lg"></i>
-          </div>
-          <div class="min-w-0">
-            <h1 class="text-sm sm:text-base font-black tracking-wide text-slate-100 truncate">
-              CONTROLE DE SAÍDAS • PORTO
-            </h1>
-            <p class="text-[11px] font-semibold text-slate-400 tracking-wider truncate">
-              PORTO DO PECÉM • TMUT 5
-            </p>
-          </div>
+  <!-- CABEÇALHO -->
+  <header class="app-header sticky top-0 z-40 border-b shadow-md">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-11 h-11 rounded-xl bg-sky-500/20 border border-sky-400/40 text-sky-400 flex items-center justify-center shrink-0">
+          <i class="fa-solid fa-truck-moving text-lg"></i>
         </div>
-
-        <div class="flex items-center gap-2 shrink-0">
-          <button type="button" onclick="openHistoryModal()" class="relative px-3 py-2 rounded-xl bg-port-cardAlt hover:bg-port-cardHover border border-port-border text-xs font-bold text-slate-200 flex items-center gap-1.5 transition active:scale-95">
-            <i class="fa-solid fa-clock-rotate-left text-sky-400"></i>
-            <span class="hidden sm:inline">HISTÓRICO</span>
-            <span id="historyBadge" class="ml-0.5 px-1.5 py-0.5 text-[10px] rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/30 font-black">0</span>
-          </button>
-          <button type="button" onclick="startNewEntry()" title="NOVA SAÍDA" class="px-3 py-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-xs font-bold text-emerald-300 flex items-center gap-1.5 transition active:scale-95">
-            <i class="fa-solid fa-plus"></i>
-            <span class="hidden sm:inline">NOVA SAÍDA</span>
-          </button>
+        <div class="min-w-0">
+          <h1 class="font-display text-lg sm:text-xl font-bold tracking-wide text-white truncate">
+            Controle de Saídas de Carretas
+          </h1>
+          <p class="text-[14px] text-slate-300 truncate">
+            Expedição portuária • Dados salvos em CAPSLOCK
+          </p>
         </div>
       </div>
 
-      <!-- Barra de progresso dinâmica -->
-      <div class="mt-3">
-        <div class="flex items-center justify-between text-[11px] font-bold mb-1">
-          <span class="text-slate-400 flex items-center gap-1.5">
-            <i class="fa-solid fa-list-check text-sky-400"></i>
-            PREENCHIMENTO: <span id="progressText" class="text-slate-100">0%</span>
-          </span>
-          <span id="autosaveStatus" class="text-emerald-400 flex items-center gap-1">
-            <i class="fa-solid fa-cloud-check"></i> RASCUNHO SALVO
-          </span>
-        </div>
-        <div class="w-full h-2 bg-slate-200/15 rounded-full overflow-hidden">
-          <div id="progressBar" class="h-full bg-[#1d8a68] transition-all duration-300 rounded-full" style="width: 0%;"></div>
-        </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- Alternador de Tema (Claro / Escuro) -->
+        <button type="button" id="themeToggleBtn" onclick="toggleTheme()"
+          class="touch-btn px-3 rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-slate-600 text-slate-100 text-[15px] font-semibold flex items-center gap-2 transition active:scale-95"
+          title="Alternar modo claro/escuro">
+          <i id="themeIcon" class="fa-solid fa-sun text-amber-400"></i>
+          <span id="themeLabel" class="hidden sm:inline">Modo claro</span>
+        </button>
+
+        <!-- Histórico -->
+        <button type="button" onclick="openHistoryModal()"
+          class="touch-btn px-3 rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-slate-600 text-slate-100 text-[15px] font-semibold flex items-center gap-2 transition active:scale-95">
+          <i class="fa-solid fa-clock-rotate-left text-sky-400"></i>
+          <span class="hidden sm:inline">Histórico</span>
+          <span id="historyBadge" class="font-mono-id px-1.5 py-0.5 text-xs rounded-md bg-sky-500/25 text-sky-300 border border-sky-400/30 font-bold">0</span>
+        </button>
+
+        <!-- Nova Saída -->
+        <button type="button" onclick="startNewEntry()"
+          class="touch-btn px-3 rounded-xl bg-emerald-700/80 hover:bg-emerald-600 border border-emerald-500/60 text-white text-[15px] font-semibold flex items-center gap-1.5 transition active:scale-95">
+          <i class="fa-solid fa-plus"></i>
+          <span class="hidden sm:inline">Nova saída</span>
+        </button>
       </div>
     </div>
   </header>
 
   <!-- CONTEÚDO PRINCIPAL -->
-  <main class="max-w-6xl mx-auto px-4 pt-5 space-y-5">
+  <main class="max-w-5xl mx-auto px-4 pt-5 space-y-5">
 
-    <!-- BANNER DE AÇÃO RÁPIDA / LIMPAR -->
-    <div class="flex flex-wrap items-center justify-between gap-2 bg-port-card border border-port-border rounded-2xl px-4 py-3">
-      <div class="flex items-center gap-2 text-xs font-bold text-slate-400">
-        <span class="inline-block w-2 h-2 rounded-full bg-emerald-500"></span>
-        MODO <span class="text-sky-400">CAPSLOCK</span> ATIVO • FLUXO: <span class="text-slate-100">ETAPA 0 → DADOS → FOTOS → WORD</span>
-      </div>
-      <div class="flex items-center gap-2">
-        <button type="button" onclick="confirmClearForm()" class="px-3 py-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 border border-red-500/25 text-red-300 text-[11px] font-bold flex items-center gap-1.5 transition active:scale-95">
-          <i class="fa-solid fa-trash-can"></i> LIMPAR FORMULÁRIO
-        </button>
-      </div>
+    <!-- Status discreto de autosave -->
+    <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+      <p class="app-helper">
+        Rótulos em leitura normal; os dados digitados vão em CAPSLOCK para o relatório.
+      </p>
+      <span id="autosaveStatus" class="text-[14px] font-semibold text-emerald-500 flex items-center gap-1.5">
+        <i class="fa-solid fa-circle-check"></i> Rascunho salvo
+      </span>
     </div>
 
-    <!-- ETAPA 0: QUADRADO / PAINEL DE "PEÇAS DESTA CARRETA" (FILA DE CARREGAMENTO) -->
-    <section class="bg-port-card border border-port-border rounded-2xl p-4 sm:p-5 shadow-lg space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-port-border pb-3">
-        <div class="flex items-center gap-2.5">
-          <span class="px-2 py-1 rounded-lg bg-sky-500/15 border border-sky-400/30 text-sky-400 text-[11px] font-black tracking-wider">ETAPA 0</span>
-          <div>
-            <h2 class="text-sm sm:text-base font-black tracking-wide text-slate-100 flex items-center gap-2">
-              <i class="fa-solid fa-boxes-stacked text-sky-400"></i>
-              PEÇAS DESTA CARRETA (FILA DE CARREGAMENTO)
-            </h2>
-            <p class="text-[10px] sm:text-[11px] font-semibold text-slate-400">
-              CADASTRE AQUI AS PEÇAS QUE SERÃO CARREGADAS. ELAS APARECERÃO NO SELETOR DE EQUIPAMENTO ABAIXO.
-            </p>
-          </div>
+    <!-- ETAPA INICIAL: PEÇAS DESTA CARRETA -->
+    <section class="app-card rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3" style="border-color: var(--border-card);">
+        <div>
+          <h2 class="font-display text-xl font-bold flex items-center gap-2">
+            <i class="fa-solid fa-boxes-stacked text-sky-500"></i>
+            Peças desta carreta
+          </h2>
+          <p class="app-helper mt-0.5">
+            Opcional: cadastre os componentes antes para selecioná-los rapidamente no formulário.
+          </p>
         </div>
-        <span id="piecesCounterBadge" class="px-3 py-1.5 rounded-full text-xs font-black bg-port-cardAlt border border-port-border text-sky-400">
-          0 PEÇA(S) NA FILA
+        <!-- Contador só aparece quando há pelo menos 1 peça -->
+        <span id="piecesCounterBadge" class="hidden font-mono-id px-3 py-1 rounded-full text-sm font-semibold bg-sky-500/15 border border-sky-500/40 text-sky-500">
+          1 peça
         </span>
       </div>
 
-      <!-- Atalhos rápidos para tipo de peça -->
-      <div class="space-y-1.5">
-        <span class="block text-[10px] font-bold text-slate-400 tracking-wider">ATALHOS RÁPIDOS DE TIPO:</span>
-        <div id="queueTypeChips" class="flex flex-wrap gap-1.5"></div>
-      </div>
-
-      <!-- Formulário rápido para adicionar peça à fila -->
-      <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 bg-port-input/60 border border-port-border rounded-xl p-3">
-        <div class="sm:col-span-4">
-          <label for="qTipo" class="block text-[10px] font-bold text-slate-400 mb-1">TIPO DE EQUIPAMENTO *</label>
-          <input type="text" id="qTipo" placeholder="EX: PÁ EÓLICA"
-            class="w-full px-3 py-2.5 rounded-lg bg-port-input border border-port-inputBorder focus:border-sky-400 outline-none text-xs font-bold text-slate-100 placeholder-slate-500" />
+      <!-- Apenas 1 campo simples: Componente (Peça) + botão Adicionar -->
+      <div class="flex flex-col sm:flex-row gap-3">
+        <div class="flex-1">
+          <label for="qComponente" class="app-label block mb-1.5">Componente (Peça)</label>
+          <input type="text" id="qComponente" placeholder="Ex: Pá eólica, Torre S2, Nacelle..."
+            class="app-input caps-value w-full px-3.5 py-2.5 rounded-xl font-medium" />
         </div>
-        <div class="sm:col-span-3">
-          <label for="qId" class="block text-[10px] font-bold text-slate-400 mb-1">ID / Nº DE SÉRIE *</label>
-          <input type="text" id="qId" placeholder="EX: EQP-0042"
-            class="w-full px-3 py-2.5 rounded-lg bg-port-input border border-port-inputBorder focus:border-sky-400 outline-none text-xs font-bold text-slate-100 placeholder-slate-500" />
-        </div>
-        <div class="sm:col-span-3">
-          <label for="qProjeto" class="block text-[10px] font-bold text-slate-400 mb-1">PROJETO (OPCIONAL)</label>
-          <input type="text" id="qProjeto" placeholder="EX: GOLDWIND LDB"
-            class="w-full px-3 py-2.5 rounded-lg bg-port-input border border-port-inputBorder focus:border-sky-400 outline-none text-xs font-bold text-slate-100 placeholder-slate-500" />
-        </div>
-        <div class="sm:col-span-2 flex items-end">
+        <div class="sm:self-end">
           <button type="button" onclick="addPieceToQueue()"
-            class="w-full py-2.5 px-3 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-black flex items-center justify-center gap-1.5 transition active:scale-95">
-            <i class="fa-solid fa-plus"></i> ADICIONAR
+            class="touch-btn w-full sm:w-auto px-5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-base font-bold flex items-center justify-center gap-2 transition active:scale-95">
+            <i class="fa-solid fa-plus"></i> Adicionar
           </button>
         </div>
       </div>
 
-      <!-- Grid de cards das peças cadastradas -->
-      <div id="piecesQueueGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-        <!-- Cards renderizados via JavaScript -->
+      <!-- Lista de peças adicionadas (oculta quando vazia) -->
+      <div id="piecesQueueList" class="hidden flex-wrap gap-2 pt-1"></div>
+    </section>
+
+    <!-- 1. DADOS DA EXPEDIÇÃO (12 CAMPOS NA ORDEM EXATA) -->
+    <section class="app-card rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
+      <div class="border-b pb-3" style="border-color: var(--border-card);">
+        <h2 class="font-display text-xl font-bold flex items-center gap-2">
+          <i class="fa-solid fa-clipboard-list text-sky-500"></i>
+          Dados da expedição
+        </h2>
+        <p class="app-helper mt-0.5">
+          Os 12 campos abaixo seguem a mesma ordem do relatório em Word.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- 1. Cliente -->
+        <div>
+          <label for="cliente" class="app-label block mb-1.5">1. Cliente:</label>
+          <input type="text" id="cliente" name="cliente" placeholder="Ex: Casa dos Ventos"
+            class="app-input caps-value w-full px-3.5 py-2.5 rounded-xl font-medium" />
+        </div>
+
+        <!-- 2. Projeto -->
+        <div>
+          <label for="projeto" class="app-label block mb-1.5">2. Projeto:</label>
+          <input type="text" id="projeto" name="projeto" placeholder="Ex: Goldwind Brazil LDB"
+            class="app-input caps-value w-full px-3.5 py-2.5 rounded-xl font-medium" />
+        </div>
+
+        <!-- 3. Navio -->
+        <div class="md:col-span-2">
+          <label for="navio" class="app-label block mb-1.5">3. Navio:</label>
+          <input type="text" id="navio" name="navio" placeholder="Ex: Star Lygra"
+            class="app-input caps-value w-full px-3.5 py-2.5 rounded-xl font-medium" />
+        </div>
+
+        <!-- 4. Componente (Peça) - Select quando há peças na fila, input livre quando vazia -->
+        <div>
+          <label for="componenteInput" id="componenteLabel" class="app-label block mb-1.5">4. Componente (Peça):</label>
+          <select id="componenteSelect" onchange="handleComponenteSelect(this.value)"
+            class="hidden app-input caps-value w-full px-3.5 py-2.5 rounded-xl font-medium">
+          </select>
+          <input type="text" id="componenteInput" placeholder="Ex: Pá eólica ou cadastre acima"
+            oninput="syncComponenteValue(this.value)"
+            class="app-input caps-value w-full px-3.5 py-2.5 rounded-xl font-medium" />
+          <input type="hidden" id="componente" name="componente" />
+        </div>
+
+        <!-- 5. ID (IBM Plex Mono) -->
+        <div>
+          <label for="idEquipamento" class="app-label block mb-1.5">5. ID:</label>
+          <input type="text" id="idEquipamento" name="idEquipamento" placeholder="Ex: EQP-0042"
+            class="app-input caps-value font-mono-id w-full px-3.5 py-2.5 rounded-xl font-semibold" />
+        </div>
+
+        <!-- 6. Operador -->
+        <div>
+          <label for="operador" class="app-label block mb-1.5">6. Operador:</label>
+          <input type="text" id="operador" name="operador" placeholder="Ex: João Silva"
+            class="app-input caps-value w-full px-3.5 py-2.5 rounded-xl font-medium" />
+        </div>
+
+        <!-- 7. Operação (pré-preenchido com EXPEDIÇÃO) -->
+        <div>
+          <label for="operacao" class="app-label block mb-1.5">7. Operação:</label>
+          <input type="text" id="operacao" name="operacao" value="EXPEDIÇÃO" placeholder="Expedição"
+            class="app-input caps-value w-full px-3.5 py-2.5 rounded-xl font-medium" />
+        </div>
+
+        <!-- 8. Transportadora -->
+        <div>
+          <label for="transportadora" class="app-label block mb-1.5">8. Transportadora:</label>
+          <input type="text" id="transportadora" name="transportadora" placeholder="Ex: Transnordeste"
+            class="app-input caps-value w-full px-3.5 py-2.5 rounded-xl font-medium" />
+        </div>
+
+        <!-- 9. Data Expedição -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="dataExpedicao" class="app-label">9. Data Expedição:</label>
+            <button type="button" onclick="setToday('dataExpedicao')"
+              class="text-sm font-semibold text-sky-500 hover:underline px-1">
+              Usar hoje
+            </button>
+          </div>
+          <input type="date" id="dataExpedicao" name="dataExpedicao"
+            class="app-input font-mono-id w-full px-3.5 py-2.5 rounded-xl font-medium" />
+        </div>
+
+        <!-- 10. Placa -->
+        <div class="md:col-span-2 md:max-w-[calc(50%-0.5rem)]">
+          <label for="placa" class="app-label block mb-1.5">10. Placa:</label>
+          <input type="text" id="placa" name="placa" placeholder="Ex: ABC1D23" maxlength="10"
+            class="app-input caps-value font-mono-id w-full px-3.5 py-2.5 rounded-xl font-semibold" />
+        </div>
+
+        <!-- 11. Avarias -->
+        <div class="md:col-span-2 pt-3 border-t space-y-3" style="border-color: var(--border-card);">
+          <label class="app-label block">11. Avarias:</label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button type="button" id="btnNormal" onclick="setCondition('NORMAL')"
+              class="touch-btn px-4 rounded-xl border-2 flex items-center justify-center gap-2.5 text-base font-bold transition active:scale-95">
+              <i class="fa-solid fa-circle-check text-lg"></i>
+              <span>Normal (5 fotos)</span>
+            </button>
+            <button type="button" id="btnAvaria" onclick="setCondition('COM AVARIA')"
+              class="touch-btn px-4 rounded-xl border-2 flex items-center justify-center gap-2.5 text-base font-bold transition active:scale-95">
+              <i class="fa-solid fa-triangle-exclamation text-lg"></i>
+              <span>Com avaria (10 fotos)</span>
+            </button>
+          </div>
+          <div id="avariaDescWrapper" class="hidden pt-1">
+            <label for="avariasDescricao" class="app-label block mb-1.5 text-amber-500">
+              Descrição da avaria:
+            </label>
+            <textarea id="avariasDescricao" name="avariasDescricao" rows="3"
+              placeholder="Descreva o local, tipo e tamanho da avaria encontrada..."
+              class="app-input caps-value w-full px-3.5 py-2.5 rounded-xl font-medium resize-y"></textarea>
+          </div>
+        </div>
+
+        <!-- 12. Observação -->
+        <div class="md:col-span-2 pt-3 border-t" style="border-color: var(--border-card);">
+          <label for="observacao" class="app-label block mb-1.5">12. Observação:</label>
+          <textarea id="observacao" name="observacao" rows="3"
+            placeholder="Lacres, amarração, horários adicionais ou outras observações..."
+            class="app-input caps-value w-full px-3.5 py-2.5 rounded-xl font-medium resize-y"></textarea>
+        </div>
       </div>
     </section>
 
-    <!-- LAYOUT DESKTOP: FORMULÁRIO E FOTOS LADO A LADO -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-
-      <!-- COLUNA ESQUERDA: SEÇÕES 1, 2 E 4 -->
-      <div class="lg:col-span-6 space-y-5">
-        <!-- SEÇÃO 1: IDENTIFICAÇÃO DA OPERAÇÃO -->
-        <section class="bg-port-card border border-port-border rounded-2xl p-4 sm:p-5 shadow-md space-y-4">
-          <div class="flex items-center gap-2 border-b border-port-border pb-3">
-            <i class="fa-solid fa-ship text-port-orange text-lg"></i>
-            <h2 class="text-sm sm:text-base font-extrabold tracking-wide text-white">1. DADOS DA SAÍDA DA CARRETA</h2>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <!-- NAVIO -->
-            <div>
-              <label for="navio" class="block text-xs font-bold text-slate-300 mb-1.5">
-                <i class="fa-solid fa-anchor text-port-orange mr-1"></i> NAVIO *
-              </label>
-              <input type="text" id="navio" name="navio" placeholder="EX: BBC CORAL"
-                class="w-full px-3.5 py-3 rounded-xl bg-slate-900/90 border border-port-border focus:border-port-orange focus:ring-2 focus:ring-port-orange/30 outline-none text-sm font-bold text-white placeholder-slate-500 transition" />
-            </div>
-
-            <!-- DATA -->
-            <div>
-              <label for="data" class="block text-xs font-bold text-slate-300 mb-1.5">
-                <i class="fa-solid fa-calendar-day text-port-orange mr-1"></i> DATA *
-              </label>
-              <input type="date" id="data" name="data"
-                class="w-full px-3.5 py-3 rounded-xl bg-slate-900/90 border border-port-border focus:border-port-orange focus:ring-2 focus:ring-port-orange/30 outline-none text-sm font-bold text-white transition" />
-            </div>
-
-            <!-- SELETOR EXCLUSIVO DE PEÇA DA FILA -->
-            <div class="sm:col-span-2">
-              <label for="equipamentoSelect" class="block text-xs font-bold text-sky-400 mb-1.5">
-                <i class="fa-solid fa-box-open mr-1"></i> EQUIPAMENTO / PEÇA DA CARRETA (FILTRADO DA ETAPA 0) *
-              </label>
-              <select id="equipamentoSelect" onchange="handlePieceSelect(this.value)"
-                class="w-full px-3.5 py-3 rounded-xl bg-port-input border border-sky-400/50 focus:border-sky-400 outline-none text-sm font-black text-slate-100 transition">
-                <option value="">-- CADASTRE UMA PEÇA NA ETAPA 0 ACIMA --</option>
-              </select>
-              <p id="equipamentoSelectHint" class="text-[10px] font-bold text-amber-300 mt-1.5 flex items-center gap-1">
-                <i class="fa-solid fa-circle-info"></i> NENHUMA PEÇA CADASTRADA NA FILA AINDA.
-              </p>
-              <!-- Campo oculto/sincronizado para compatibilidade -->
-              <input type="hidden" id="equipamento" name="equipamento" />
-            </div>
-
-            <!-- ID DO EQUIPAMENTO -->
-            <div>
-              <label for="idEquipamento" class="block text-xs font-bold text-slate-300 mb-1.5">
-                <i class="fa-solid fa-barcode text-port-orange mr-1"></i> ID DO EQUIPAMENTO *
-              </label>
-              <input type="text" id="idEquipamento" name="idEquipamento" placeholder="PREENCHIDO AUTOMATICAMENTE"
-                class="w-full px-3.5 py-3 rounded-xl bg-slate-900/90 border border-port-border focus:border-port-orange focus:ring-2 focus:ring-port-orange/30 outline-none text-sm font-bold text-white placeholder-slate-500 transition" />
-            </div>
-
-            <!-- PROJETO -->
-            <div>
-              <label for="projeto" class="block text-xs font-bold text-slate-300 mb-1.5">
-                <i class="fa-solid fa-diagram-project text-port-orange mr-1"></i> PROJETO *
-              </label>
-              <input type="text" id="projeto" name="projeto" placeholder="DIGITE OU USE UM ATALHO"
-                class="w-full px-3.5 py-3 rounded-xl bg-slate-900/90 border border-port-border focus:border-port-orange focus:ring-2 focus:ring-port-orange/30 outline-none text-sm font-bold text-white placeholder-slate-500 transition" />
-            </div>
-            <div id="projetoChips" class="sm:col-span-2 flex flex-wrap gap-1.5 -mt-2"></div>
-
-            <!-- TRANSPORTADORA -->
-            <div>
-              <label for="transportadora" class="block text-xs font-bold text-slate-300 mb-1.5">
-                <i class="fa-solid fa-truck text-port-orange mr-1"></i> TRANSPORTADORA *
-              </label>
-              <input type="text" id="transportadora" name="transportadora" placeholder="EX: TRANSNORDESTE LOGÍSTICA"
-                class="w-full px-3.5 py-3 rounded-xl bg-slate-900/90 border border-port-border focus:border-port-orange focus:ring-2 focus:ring-port-orange/30 outline-none text-sm font-bold text-white placeholder-slate-500 transition" />
-            </div>
-
-            <!-- OPERADORA DE EXPEDIÇÃO -->
-            <div>
-              <label for="operadora" class="block text-xs font-bold text-slate-300 mb-1.5">
-                <i class="fa-solid fa-hard-hat text-port-orange mr-1"></i> OPERADORA DE EXPEDIÇÃO *
-              </label>
-              <input type="text" id="operadora" name="operadora" placeholder="EX: SANTIN"
-                class="w-full px-3.5 py-3 rounded-xl bg-slate-900/90 border border-port-border focus:border-port-orange focus:ring-2 focus:ring-port-orange/30 outline-none text-sm font-bold text-white placeholder-slate-500 transition" />
-              <div id="operadoraChips" class="flex flex-wrap gap-1.5 mt-2"></div>
-            </div>
-          </div>
-        </section>
-
-        <!-- SEÇÃO 2: CRONOGRAMA DA CARRETA -->
-        <section class="bg-port-card border border-port-border rounded-2xl p-4 sm:p-5 shadow-md space-y-4">
-          <div class="flex items-center gap-2 border-b border-port-border pb-3">
-            <i class="fa-solid fa-clock text-port-orange text-lg"></i>
-            <h2 class="text-sm sm:text-base font-extrabold tracking-wide text-white">2. CRONOGRAMA DA CARRETA</h2>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div>
-              <div class="flex items-center justify-between mb-1.5">
-                <label for="dataChegada" class="text-[10px] font-bold text-slate-300">CHEGADA *</label>
-                <button type="button" onclick="setNow('dataChegada')" class="text-[10px] font-bold text-port-orange hover:underline">AGORA</button>
-              </div>
-              <input type="datetime-local" id="dataChegada" name="dataChegada"
-                class="w-full px-2.5 py-2.5 rounded-xl bg-slate-900/90 border border-port-border focus:border-port-orange outline-none text-xs font-bold text-white transition" />
-            </div>
-
-            <div>
-              <div class="flex items-center justify-between mb-1.5">
-                <label for="inicioCarregamento" class="text-[10px] font-bold text-slate-300">INÍCIO CARREG. *</label>
-                <button type="button" onclick="setNow('inicioCarregamento')" class="text-[10px] font-bold text-port-orange hover:underline">AGORA</button>
-              </div>
-              <input type="datetime-local" id="inicioCarregamento" name="inicioCarregamento"
-                class="w-full px-2.5 py-2.5 rounded-xl bg-slate-900/90 border border-port-border focus:border-port-orange outline-none text-xs font-bold text-white transition" />
-            </div>
-
-            <div>
-              <div class="flex items-center justify-between mb-1.5">
-                <label for="dataLiberacao" class="text-[10px] font-bold text-slate-300">LIBERAÇÃO *</label>
-                <button type="button" onclick="setNow('dataLiberacao')" class="text-[10px] font-bold text-port-orange hover:underline">AGORA</button>
-              </div>
-              <input type="datetime-local" id="dataLiberacao" name="dataLiberacao"
-                class="w-full px-2.5 py-2.5 rounded-xl bg-slate-900/90 border border-port-border focus:border-port-orange outline-none text-xs font-bold text-white transition" />
-            </div>
-          </div>
-        </section>
-
-        <!-- SEÇÃO 4: OBSERVAÇÃO -->
-        <section class="bg-port-card border border-port-border rounded-2xl p-4 sm:p-5 shadow-md space-y-3">
-          <div class="flex items-center gap-2 border-b border-port-border pb-3">
-            <i class="fa-solid fa-clipboard-list text-port-orange text-lg"></i>
-            <h2 class="text-sm sm:text-base font-extrabold tracking-wide text-white">4. OBSERVAÇÃO</h2>
-          </div>
-          <textarea id="observacao" name="observacao" rows="3"
-            placeholder="DESCREVA DETALHES DA SAÍDA, LACRES, PLACA DA CARRETA, CONDIÇÕES DE AMARRAÇÃO OU DETALHES DA AVARIA..."
-            class="w-full px-3.5 py-3 rounded-xl bg-slate-900/90 border border-port-border focus:border-port-orange focus:ring-2 focus:ring-port-orange/30 outline-none text-sm font-bold text-white placeholder-slate-500 resize-y transition"></textarea>
-        </section>
+    <!-- 2. REGISTRO FOTOGRÁFICO (5 OU 10 FOTOS) -->
+    <section class="app-card rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b pb-3" style="border-color: var(--border-card);">
+        <div>
+          <h2 class="font-display text-xl font-bold flex items-center gap-2">
+            <i class="fa-solid fa-camera text-sky-500"></i>
+            Registro fotográfico
+          </h2>
+          <p class="app-helper mt-0.5">
+            Adicione fotos pela câmera ou galeria, ou envie várias de uma vez.
+          </p>
+        </div>
+        <span id="photoCounterBadge" class="font-mono-id px-3 py-1.5 rounded-full text-sm font-bold app-card-alt">
+          0 / 5 fotos
+        </span>
       </div>
 
-      <!-- COLUNA DIREITA: SEÇÃO 3 (FOTOS) -->
-      <div class="lg:col-span-6 space-y-5">
-        <section class="bg-port-card border border-port-border rounded-2xl p-4 sm:p-5 shadow-md space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-port-border pb-3">
-            <div class="flex items-center gap-2">
-              <i class="fa-solid fa-camera text-port-orange text-lg"></i>
-              <h2 class="text-sm sm:text-base font-extrabold tracking-wide text-white">3. CONDIÇÃO DA CARGA E FOTOS</h2>
-            </div>
-            <span id="photoCounterBadge" class="px-3 py-1 rounded-full text-xs font-black bg-slate-800 border border-port-border text-port-orange">
-              FOTOS: 0 / 5
-            </span>
-          </div>
-
-          <!-- Barra de progresso das fotos -->
-          <div class="w-full h-2 bg-slate-200/15 rounded-full overflow-hidden">
-            <div id="photoProgressBar" class="h-full bg-[#1d8a68] transition-all duration-300 rounded-full" style="width: 0%;"></div>
-          </div>
-
-          <!-- SELETOR NORMAL VS COM AVARIA -->
-          <div class="grid grid-cols-2 gap-3">
-            <button type="button" id="btnNormal" onclick="setCondition('NORMAL')"
-              class="p-3.5 rounded-2xl border-2 flex flex-col items-center justify-center gap-1 transition-all active:scale-95">
-              <i class="fa-solid fa-circle-check text-2xl"></i>
-              <span class="text-xs sm:text-sm font-black tracking-wide">NORMAL</span>
-              <span class="text-[10px] sm:text-xs font-bold opacity-90">5 FOTOS</span>
-            </button>
-
-            <button type="button" id="btnAvaria" onclick="setCondition('COM AVARIA')"
-              class="p-3.5 rounded-2xl border-2 flex flex-col items-center justify-center gap-1 transition-all active:scale-95">
-              <i class="fa-solid fa-triangle-exclamation text-2xl"></i>
-              <span class="text-xs sm:text-sm font-black tracking-wide">COM AVARIA</span>
-              <span class="text-[10px] sm:text-xs font-bold opacity-90">10 FOTOS</span>
-            </button>
-          </div>
-
-          <!-- Adicionar em lote da galeria / computador -->
-          <div class="flex items-center justify-between gap-2 bg-port-input/70 border border-port-border rounded-xl px-3.5 py-2.5">
-            <p class="text-[11px] font-semibold text-slate-300">
-              <i class="fa-solid fa-images text-sky-400 mr-1"></i>
-              TOQUE EM UM QUADRO OU ADICIONE EM LOTE:
-            </p>
-            <label class="cursor-pointer shrink-0 px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 text-[11px] font-black transition active:scale-95">
-              + GALERIA / PC
-              <input type="file" id="batchPhotoInput" accept="image/*" multiple class="hidden" onchange="handleBatchPhotos(event)" />
-            </label>
-          </div>
-
-          <!-- GRADE DINÂMICA DE FOTOS (5 OU 10 SLOTS) -->
-          <div id="photosGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-3">
-            <!-- Slots gerados via JavaScript -->
-          </div>
-        </section>
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 app-card-alt rounded-xl p-3.5">
+        <span class="app-helper">
+          <i class="fa-solid fa-images text-sky-500 mr-1.5"></i>
+          Toque em um quadro para fotografar ou selecione várias imagens da galeria.
+        </span>
+        <label class="touch-btn cursor-pointer px-4 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-base font-bold flex items-center justify-center gap-2 shrink-0 transition active:scale-95">
+          <i class="fa-solid fa-upload"></i> Adicionar da galeria
+          <input type="file" id="batchPhotoInput" accept="image/*" multiple class="hidden" onchange="handleBatchPhotos(event)" />
+        </label>
       </div>
-    </div>
 
+      <div id="photosGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3"></div>
+    </section>
+
+    <!-- BOTÕES DE LIMPAR BEM SEPARADOS (LADOS OPOSTOS + CONFIRMAÇÃO) -->
+    <section class="pt-2 pb-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-6">
+      <button type="button" onclick="confirmClearFormKeepQueue()"
+        class="touch-btn px-5 rounded-xl border-2 border-amber-500/60 bg-amber-500/10 hover:bg-amber-500/20 text-amber-500 text-base font-bold flex items-center justify-center gap-2 transition active:scale-95">
+        <i class="fa-solid fa-eraser"></i> Limpar (manter fila)
+      </button>
+
+      <button type="button" onclick="confirmClearAll()"
+        class="touch-btn px-5 rounded-xl border-2 border-red-500/60 bg-red-500/10 hover:bg-red-500/20 text-red-500 text-base font-bold flex items-center justify-center gap-2 transition active:scale-95">
+        <i class="fa-solid fa-trash-can"></i> Limpar tudo
+      </button>
+    </section>
   </main>
 
-  <!-- BARRA INFERIOR FIXA DE AÇÕES -->
-  <footer class="fixed bottom-0 inset-x-0 z-30 bg-port-header/95 backdrop-blur-md border-t border-port-headerBorder shadow-2xl">
-    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center gap-3">
+  <!-- BARRA INFERIOR FIXA -->
+  <footer class="app-footer fixed bottom-0 inset-x-0 z-30 border-t shadow-2xl">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center gap-3">
       <button type="button" onclick="saveCurrentToHistory(true)"
-        class="flex-1 sm:flex-none px-4 py-3.5 rounded-xl bg-port-cardAlt hover:bg-port-cardHover border border-port-border text-xs sm:text-sm font-extrabold text-slate-100 flex items-center justify-center gap-2 transition active:scale-95">
+        class="touch-btn flex-1 sm:flex-none px-4 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white text-base font-bold flex items-center justify-center gap-2 transition active:scale-95">
         <i class="fa-solid fa-floppy-disk text-sky-400"></i>
-        SALVAR
+        <span>Salvar</span>
       </button>
 
       <button type="button" id="btnExportWord" onclick="exportToWord()"
-        class="flex-[2] px-4 py-3.5 rounded-xl bg-[#1d8a68] hover:bg-[#197a5c] text-white text-xs sm:text-sm font-black tracking-wide flex items-center justify-center gap-2 shadow-lg transition active:scale-95">
-        <i class="fa-solid fa-file-word text-lg"></i>
-        GERAR RELATÓRIO WORD (.DOCX)
+        class="touch-btn flex-[2] px-5 rounded-xl bg-[#1d8a68] hover:bg-[#177356] text-white text-base sm:text-lg font-bold tracking-wide flex items-center justify-center gap-2 shadow-lg transition active:scale-95">
+        <i class="fa-solid fa-file-word text-xl"></i>
+        <span>Exportar relatório Word (.docx)</span>
       </button>
     </div>
   </footer>
 
-  <!-- MODAL LIGHTBOX (VISUALIZAÇÃO DE FOTO EM TELA CHEIA) -->
-  <div id="lightboxModal" class="fixed inset-0 z-50 hidden bg-black/95 backdrop-blur-sm flex flex-col items-center justify-center p-4" onclick="closeLightbox(event)">
+  <!-- MODAL LIGHTBOX -->
+  <div id="lightboxModal" class="fixed inset-0 z-50 hidden bg-black/90 backdrop-blur-sm flex flex-col items-center justify-center p-4" onclick="closeLightbox(event)">
     <div class="w-full max-w-3xl flex items-center justify-between mb-3">
-      <span id="lightboxTitle" class="text-sm font-black text-port-orange tracking-wider">FOTO 01</span>
-      <button type="button" onclick="closeLightbox()" class="w-10 h-10 rounded-full bg-slate-800 hover:bg-slate-700 text-white flex items-center justify-center text-lg">
+      <span id="lightboxTitle" class="font-display text-lg font-bold text-white">Foto 01</span>
+      <button type="button" onclick="closeLightbox()" class="w-12 h-12 rounded-full bg-slate-800 hover:bg-slate-700 text-white flex items-center justify-center text-lg">
         <i class="fa-solid fa-xmark"></i>
       </button>
     </div>
-    <img id="lightboxImg" src="" alt="PRÉ-VISUALIZAÇÃO" class="max-w-full max-h-[75vh] object-contain rounded-xl border border-slate-700 shadow-2xl" />
+    <img id="lightboxImg" src="" alt="Pré-visualização da foto" class="max-w-full max-h-[75vh] object-contain rounded-xl border border-slate-700 shadow-2xl" />
   </div>
 
   <!-- MODAL DE HISTÓRICO -->
-  <div id="historyModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="w-full max-w-2xl max-h-[85vh] bg-port-card border border-port-border rounded-t-3xl sm:rounded-2xl flex flex-col shadow-2xl overflow-hidden">
-      <div class="flex items-center justify-between px-5 py-4 border-b border-port-border bg-port-cardAlt">
+  <div id="historyModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="app-card w-full max-w-2xl max-h-[85vh] rounded-t-3xl sm:rounded-2xl flex flex-col shadow-2xl overflow-hidden">
+      <div class="app-card-alt flex items-center justify-between px-5 py-4 border-b" style="border-color: var(--border-card);">
         <div class="flex items-center gap-2">
-          <i class="fa-solid fa-clock-rotate-left text-port-orange text-lg"></i>
-          <h3 class="text-sm sm:text-base font-black text-white">HISTÓRICO DE SAÍDAS SALVAS</h3>
+          <i class="fa-solid fa-clock-rotate-left text-sky-500 text-lg"></i>
+          <h3 class="font-display text-xl font-bold">Histórico de saídas</h3>
         </div>
-        <button type="button" onclick="closeHistoryModal()" class="w-9 h-9 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center justify-center">
-          <i class="fa-solid fa-xmark"></i>
+        <button type="button" onclick="closeHistoryModal()" class="w-10 h-10 rounded-full hover:bg-slate-500/20 flex items-center justify-center">
+          <i class="fa-solid fa-xmark text-lg"></i>
         </button>
       </div>
-      <div id="historyList" class="p-4 overflow-y-auto space-y-3 flex-1">
-        <!-- Itens do histórico -->
-      </div>
+      <div id="historyList" class="p-4 overflow-y-auto space-y-3 flex-1"></div>
     </div>
   </div>
 
-  <!-- MODAL DE CONFIRMAÇÃO CUSTOMIZADO (SEM alert/confirm) -->
-  <div id="confirmModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="w-full max-w-sm bg-port-card border border-port-border rounded-2xl p-5 shadow-2xl space-y-4 text-center">
-      <div class="w-12 h-12 mx-auto rounded-full bg-red-500/20 text-red-400 flex items-center justify-center text-xl">
+  <!-- MODAL DE CONFIRMAÇÃO -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="app-card w-full max-w-sm rounded-2xl p-6 shadow-2xl space-y-4 text-center">
+      <div class="w-14 h-14 mx-auto rounded-full bg-amber-500/15 text-amber-500 flex items-center justify-center text-2xl">
         <i class="fa-solid fa-triangle-exclamation"></i>
       </div>
-      <h3 id="confirmTitle" class="text-base font-black text-white">CONFIRMAR AÇÃO</h3>
-      <p id="confirmMessage" class="text-xs font-semibold text-slate-300 leading-relaxed"></p>
-      <div class="flex items-center gap-2 pt-2">
-        <button type="button" onclick="closeConfirmModal()" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200">
-          CANCELAR
+      <h3 id="confirmTitle" class="font-display text-xl font-bold">Confirmar ação</h3>
+      <p id="confirmMessage" class="app-helper leading-relaxed"></p>
+      <div class="flex items-center gap-3 pt-2">
+        <button type="button" onclick="closeConfirmModal()"
+          class="touch-btn app-card-alt flex-1 px-4 rounded-xl text-base font-bold transition active:scale-95">
+          Cancelar
         </button>
-        <button type="button" id="confirmActionBtn" class="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-xs font-black text-white">
-          CONFIRMAR
+        <button type="button" id="confirmActionBtn"
+          class="touch-btn flex-1 px-4 rounded-xl bg-red-600 hover:bg-red-500 text-white text-base font-bold transition active:scale-95">
+          Confirmar
         </button>
       </div>
     </div>
   </div>
 
-  <!-- TOAST DE NOTIFICAÇÃO -->
-  <div id="toast" class="fixed top-24 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 border border-port-orange text-white text-xs font-black shadow-2xl flex items-center gap-2">
-    <i id="toastIcon" class="fa-solid fa-circle-info text-port-orange"></i>
+  <!-- TOAST -->
+  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-3 rounded-xl bg-[#13263a] border border-sky-400/50 text-white text-sm font-semibold shadow-2xl flex items-center gap-2">
+    <i id="toastIcon" class="fa-solid fa-circle-info text-sky-400"></i>
     <span id="toastText"></span>
   </div>
 
   <script>
-    // ==============================
-    // CONSTANTES E CHAVES DE STORAGE
-    // ==============================
-    const DRAFT_KEY = 'PORTO_CARRETAS_RASCUNHO_V1';
-    const HISTORY_KEY = 'PORTO_CARRETAS_HISTORICO_V1';
+    const DRAFT_KEY = 'PORTO_CARRETAS_RASCUNHO_V3';
+    const HISTORY_KEY = 'PORTO_CARRETAS_HISTORICO_V3';
+    const THEME_KEY = 'PORTO_CARRETAS_TEMA_V3';
 
-    const EQUIPAMENTO_SHORTCUTS = [
-      'PÁ EÓLICA', 'TORRE S1', 'TORRE S2', 'TORRE S3', 'TORRE S4', 'TORRE S5',
-      'NACELLE', 'HUB', 'DRIVETRAIN', 'TRANSFORMADOR', 'CAIXA DE COMPONENTES'
+    const DEFAULT_PHOTO_CAPTIONS = [
+      'Frontal / Geral',
+      'Lateral esquerda',
+      'Lateral direita',
+      'Traseira / Placa',
+      'Amarração / ID',
+      'Detalhe avaria 01',
+      'Detalhe avaria 02',
+      'Detalhe avaria 03',
+      'Close da avaria',
+      'Vista adicional'
     ];
-
-    const PHOTO_SUGGESTIONS = [
-      'FRONTAL / GERAL',
-      'LATERAL ESQUERDA',
-      'LATERAL DIREITA',
-      'TRASEIRA / PLACA',
-      'AMARRAÇÃO / ID',
-      'DETALHE AVARIA 01',
-      'DETALHE AVARIA 02',
-      'DETALHE AVARIA 03',
-      'CLOSE DA AVARIA',
-      'VISTA ADICIONAL'
-    ];
-
-    const PROJETO_SHORTCUTS = [
-      'GOLDWIND – BRAZIL LDB',
-      'CASA DOS VENTOS – TIANGUÁ 210 MW',
-      'NORDEX',
-      'ENVISION'
-    ];
-
-    const OPERADORA_SHORTCUTS = ['SANTIN'];
 
     const FORM_FIELDS = [
-      'navio', 'data', 'equipamento', 'idEquipamento', 'projeto',
-      'transportadora', 'operadora', 'dataChegada', 'inicioCarregamento',
-      'dataLiberacao', 'observacao'
+      'cliente', 'projeto', 'navio', 'componente', 'idEquipamento',
+      'operador', 'operacao', 'transportadora', 'dataExpedicao',
+      'placa', 'avariasDescricao', 'observacao'
     ];
 
-    // Estado da aplicação (inclui fila de peças da Etapa 0)
     let state = {
       id: null,
-      selectedPieceId: null,
-      piecesQueue: [], // [{ id, tipo, serie, projeto, status: 'PENDENTE'|'EM PREENCHIMENTO'|'CONCLUÍDO' }]
-      condition: 'NORMAL',
-      photos: new Array(10).fill(null)
+      piecesQueue: [], // array de strings em CAPSLOCK
+      condition: 'NORMAL', // 'NORMAL' | 'COM AVARIA'
+      photos: new Array(10).fill(null),
+      photoCaptions: [...DEFAULT_PHOTO_CAPTIONS]
     };
 
     let confirmCallback = null;
     let autosaveTimer = null;
 
-    // ==============================
-    // INICIALIZAÇÃO
-    // ==============================
     document.addEventListener('DOMContentLoaded', () => {
-      renderShortcuts();
+      loadTheme();
       bindInputListeners();
-      bindQueueInputsUppercase();
       loadDraft();
       renderPiecesQueue();
+      updateConditionUI();
       renderPhotosGrid();
-      updateConditionButtons();
-      updateProgress();
       updateHistoryBadge();
     });
 
-    // Renderiza chips de atalhos rápidos
-    function renderShortcuts() {
-      const renderChips = (containerId, inputId, items) => {
-        const container = document.getElementById(containerId);
-        if (!container) return;
-        container.innerHTML = items.map(item => `
-          <button type="button" onclick="applyShortcut('${inputId}', '${item.replace(/'/g, "\\'")}')"
-            class="px-2.5 py-1.5 rounded-lg bg-slate-800/90 hover:bg-port-orange hover:text-slate-950 border border-port-border text-[10px] sm:text-[11px] font-bold text-slate-200 transition active:scale-95">
-            ${item}
-          </button>
-        `).join('');
-      };
-
-      renderChips('queueTypeChips', 'qTipo', EQUIPAMENTO_SHORTCUTS);
-      renderChips('projetoChips', 'projeto', PROJETO_SHORTCUTS);
-      renderChips('operadoraChips', 'operadora', OPERADORA_SHORTCUTS);
+    // ==============================
+    // TEMA CLARO / ESCURO
+    // ==============================
+    function loadTheme() {
+      const saved = localStorage.getItem(THEME_KEY) || 'dark';
+      applyTheme(saved);
     }
 
-    function bindQueueInputsUppercase() {
-      ['qTipo', 'qId', 'qProjeto'].forEach(id => {
-        const el = document.getElementById(id);
-        if (!el) return;
-        el.addEventListener('input', () => {
-          const start = el.selectionStart;
-          const end = el.selectionEnd;
-          el.value = el.value.toUpperCase();
-          try { el.setSelectionRange(start, end); } catch (_) {}
-        });
-        el.addEventListener('keydown', e => {
-          if (e.key === 'Enter') {
-            e.preventDefault();
-            addPieceToQueue();
-          }
-        });
-      });
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.contains('dark');
+      const next = isDark ? 'light' : 'dark';
+      applyTheme(next);
+      localStorage.setItem(THEME_KEY, next);
+    }
+
+    function applyTheme(mode) {
+      const html = document.documentElement;
+      const icon = document.getElementById('themeIcon');
+      const label = document.getElementById('themeLabel');
+      if (mode === 'dark') {
+        html.classList.add('dark');
+        icon.className = 'fa-solid fa-sun text-amber-400';
+        label.textContent = 'Modo claro';
+      } else {
+        html.classList.remove('dark');
+        icon.className = 'fa-solid fa-moon text-sky-300';
+        label.textContent = 'Modo escuro';
+      }
     }
 
     // ==============================
-    // ETAPA 0: FILA DE PEÇAS DESTA CARRETA
+    // EVENTOS DOS CAMPOS
     // ==============================
-    function addPieceToQueue() {
-      const tipo = document.getElementById('qTipo').value.trim().toUpperCase();
-      const serie = document.getElementById('qId').value.trim().toUpperCase();
-      const projeto = document.getElementById('qProjeto').value.trim().toUpperCase();
-
-      if (!tipo || !serie) {
-        showToast('INFORME TIPO E ID DA PEÇA!', 'warning');
-        return;
-      }
-
-      const newPiece = {
-        id: `PEC_${Date.now()}_${Math.floor(Math.random() * 1000)}`,
-        tipo,
-        serie,
-        projeto,
-        status: 'PENDENTE'
-      };
-
-      state.piecesQueue.push(newPiece);
-      document.getElementById('qTipo').value = '';
-      document.getElementById('qId').value = '';
-      document.getElementById('qProjeto').value = '';
-
-      // Se for a primeira peça, já seleciona automaticamente
-      if (state.piecesQueue.length === 1) {
-        handlePieceSelect(newPiece.id);
-      } else {
-        renderPiecesQueue();
-      }
-      scheduleAutosave();
-      showToast(`PEÇA ADICIONADA: ${tipo}`, 'check');
-    }
-
-    function removePieceFromQueue(pieceId) {
-      state.piecesQueue = state.piecesQueue.filter(p => p.id !== pieceId);
-      if (state.selectedPieceId === pieceId) {
-        state.selectedPieceId = null;
-        document.getElementById('equipamento').value = '';
-        document.getElementById('idEquipamento').value = '';
-      }
-      renderPiecesQueue();
-      onFormChange();
-      showToast('PEÇA REMOVIDA DA FILA', 'info');
-    }
-
-    function handlePieceSelect(pieceId) {
-      state.selectedPieceId = pieceId || null;
-      const piece = state.piecesQueue.find(p => p.id === pieceId);
-
-      // Atualiza status na fila
-      state.piecesQueue.forEach(p => {
-        if (p.id === pieceId && p.status !== 'CONCLUÍDO') {
-          p.status = 'EM PREENCHIMENTO';
-        } else if (p.id !== pieceId && p.status === 'EM PREENCHIMENTO') {
-          p.status = 'PENDENTE';
-        }
-      });
-
-      if (piece) {
-        document.getElementById('equipamento').value = piece.tipo;
-        document.getElementById('idEquipamento').value = piece.serie;
-        if (piece.projeto) {
-          document.getElementById('projeto').value = piece.projeto;
-        }
-        showToast(`SELECIONADA: ${piece.tipo} (${piece.serie})`, 'check');
-      } else {
-        document.getElementById('equipamento').value = '';
-      }
-
-      renderPiecesQueue();
-      onFormChange();
-    }
-
-    function renderPiecesQueue() {
-      const grid = document.getElementById('piecesQueueGrid');
-      const select = document.getElementById('equipamentoSelect');
-      const hint = document.getElementById('equipamentoSelectHint');
-      const badge = document.getElementById('piecesCounterBadge');
-
-      const count = state.piecesQueue.length;
-      badge.textContent = `${count} PEÇA(S) NA FILA`;
-
-      // Atualiza o seletor exclusivo de equipamentos
-      if (!count) {
-        select.innerHTML = `<option value="">-- CADASTRE UMA PEÇA NA ETAPA 0 ACIMA --</option>`;
-        hint.className = 'text-[10px] font-bold text-amber-300 mt-1.5 flex items-center gap-1';
-        hint.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> NENHUMA PEÇA CADASTRADA NA FILA AINDA.`;
-        grid.innerHTML = `
-          <div class="sm:col-span-2 lg:col-span-3 text-center py-4 rounded-xl border border-dashed border-port-border bg-slate-900/40 text-slate-400 text-xs font-bold">
-            <i class="fa-solid fa-arrow-up mr-1 text-port-orange"></i> ADICIONE AS PEÇAS QUE SERÃO CARREGADAS NESTA CARRETA ACIMA.
-          </div>
-        `;
-        return;
-      }
-
-      select.innerHTML = `<option value="">-- SELECIONE A PEÇA DESTA SAÍDA --</option>` +
-        state.piecesQueue.map(p => `
-          <option value="${p.id}" ${p.id === state.selectedPieceId ? 'selected' : ''}>
-            ${p.tipo} • ID: ${p.serie} ${p.projeto ? `(${p.projeto})` : ''}
-          </option>
-        `).join('');
-
-      hint.className = 'text-[10px] font-bold text-emerald-400 mt-1.5 flex items-center gap-1';
-      hint.innerHTML = `<i class="fa-solid fa-circle-check"></i> EXIBINDO EXCLUSIVAMENTE AS ${count} PEÇA(S) CADASTRADA(S) NA ETAPA 0.`;
-
-      grid.innerHTML = state.piecesQueue.map(p => {
-        const isSelected = p.id === state.selectedPieceId;
-        const statusColor = p.status === 'CONCLUÍDO'
-          ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
-          : (p.status === 'EM PREENCHIMENTO'
-            ? 'bg-port-orange/20 text-port-orange border-port-orange/40'
-            : 'bg-slate-800 text-slate-300 border-port-border');
-
-        return `
-          <div onclick="handlePieceSelect('${p.id}')"
-            class="cursor-pointer rounded-xl p-3 border-2 transition ${isSelected ? 'border-port-orange bg-port-orange/10' : 'border-port-border bg-slate-900/80 hover:border-slate-500'} flex items-center justify-between gap-2">
-            <div class="min-w-0">
-              <div class="flex items-center gap-1.5 mb-0.5">
-                <span class="px-1.5 py-0.5 rounded text-[9px] font-black border ${statusColor}">${p.status}</span>
-              </div>
-              <p class="text-xs font-black text-white truncate">${p.tipo}</p>
-              <p class="text-[11px] font-bold text-slate-400 truncate">ID: ${p.serie}${p.projeto ? ` • ${p.projeto}` : ''}</p>
-            </div>
-            <button type="button" onclick="event.stopPropagation(); removePieceFromQueue('${p.id}')"
-              class="shrink-0 w-8 h-8 rounded-lg bg-red-500/15 hover:bg-red-500 text-red-300 hover:text-white flex items-center justify-center transition">
-              <i class="fa-solid fa-trash text-xs"></i>
-            </button>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function applyShortcut(inputId, value) {
-      const el = document.getElementById(inputId);
-      if (!el) return;
-      el.value = value.toUpperCase();
-      el.focus();
-      onFormChange();
-      showToast(`SELECIONADO: ${value}`, 'check');
-    }
-
-    // Força CAPSLOCK em tempo real + salvamento automático
     function bindInputListeners() {
+      const qComp = document.getElementById('qComponente');
+      qComp.addEventListener('input', () => forceUppercase(qComp));
+      qComp.addEventListener('keydown', e => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          addPieceToQueue();
+        }
+      });
+
       FORM_FIELDS.forEach(id => {
         const el = document.getElementById(id);
-        if (!el) return;
+        if (!el || el.type === 'hidden') return;
         el.addEventListener('input', () => {
-          if (el.type === 'text' || el.tagName === 'TEXTAREA') {
-            const start = el.selectionStart;
-            const end = el.selectionEnd;
-            el.value = el.value.toUpperCase();
-            try { el.setSelectionRange(start, end); } catch (_) {}
-          }
-          onFormChange();
+          if (el.type === 'text' || el.tagName === 'TEXTAREA') forceUppercase(el);
+          scheduleAutosave();
         });
-        el.addEventListener('change', onFormChange);
+        el.addEventListener('change', scheduleAutosave);
+      });
+
+      const compInput = document.getElementById('componenteInput');
+      compInput.addEventListener('input', () => {
+        forceUppercase(compInput);
+        syncComponenteValue(compInput.value);
       });
     }
 
-    function onFormChange() {
-      updateProgress();
-      scheduleAutosave();
-    }
-
-    // Define data/hora atual no campo clicado
-    function setNow(fieldId) {
-      const now = new Date();
-      const pad = n => String(n).padStart(2, '0');
-      const localISO = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}T${pad(now.getHours())}:${pad(now.getMinutes())}`;
-      document.getElementById(fieldId).value = localISO;
-      onFormChange();
-      showToast('DATA E HORA ATUAIS DEFINIDAS', 'clock');
+    function forceUppercase(el) {
+      const start = el.selectionStart;
+      const end = el.selectionEnd;
+      el.value = el.value.toUpperCase();
+      try { el.setSelectionRange(start, end); } catch (_) {}
     }
 
     function getTodayDateString() {
@@ -779,8 +630,106 @@
       return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
     }
 
+    function setToday(fieldId) {
+      document.getElementById(fieldId).value = getTodayDateString();
+      scheduleAutosave();
+      showToast('Data de hoje preenchida.', 'check');
+    }
+
     // ==============================
-    // CONDIÇÃO DA CARGA E FOTOS
+    // ETAPA INICIAL: PEÇAS DESTA CARRETA
+    // ==============================
+    function addPieceToQueue() {
+      const input = document.getElementById('qComponente');
+      const value = input.value.trim().toUpperCase();
+      if (!value) {
+        showToast('Digite o nome da peça antes de adicionar.', 'warning');
+        input.focus();
+        return;
+      }
+      state.piecesQueue.push(value);
+      input.value = '';
+      if (!document.getElementById('componente').value) {
+        document.getElementById('componente').value = value;
+      }
+      renderPiecesQueue();
+      scheduleAutosave();
+      showToast(`Peça adicionada: ${value}`, 'check');
+    }
+
+    function removePieceFromQueue(index) {
+      const removed = state.piecesQueue[index];
+      state.piecesQueue.splice(index, 1);
+      if (document.getElementById('componente').value === removed) {
+        document.getElementById('componente').value = state.piecesQueue[0] || '';
+      }
+      renderPiecesQueue();
+      scheduleAutosave();
+      showToast('Peça removida.', 'info');
+    }
+
+    function handleComponenteSelect(value) {
+      document.getElementById('componente').value = (value || '').toUpperCase();
+      scheduleAutosave();
+    }
+
+    function syncComponenteValue(value) {
+      document.getElementById('componente').value = (value || '').toUpperCase();
+      scheduleAutosave();
+    }
+
+    function renderPiecesQueue() {
+      const listEl = document.getElementById('piecesQueueList');
+      const badge = document.getElementById('piecesCounterBadge');
+      const select = document.getElementById('componenteSelect');
+      const input = document.getElementById('componenteInput');
+      const hidden = document.getElementById('componente');
+      const label = document.getElementById('componenteLabel');
+
+      const total = state.piecesQueue.length;
+
+      if (total === 0) {
+        badge.classList.add('hidden');
+        listEl.classList.add('hidden');
+        listEl.classList.remove('flex');
+        listEl.innerHTML = '';
+
+        select.classList.add('hidden');
+        input.classList.remove('hidden');
+        input.value = (hidden.value || '').toUpperCase();
+        label.setAttribute('for', 'componenteInput');
+        return;
+      }
+
+      badge.classList.remove('hidden');
+      badge.textContent = total === 1 ? '1 peça' : `${total} peças`;
+
+      listEl.classList.remove('hidden');
+      listEl.classList.add('flex');
+      listEl.innerHTML = state.piecesQueue.map((piece, idx) => `
+        <span class="app-card-alt inline-flex items-center gap-2 pl-3 pr-1.5 py-1.5 rounded-full text-sm font-semibold">
+          <span class="caps-value">${piece}</span>
+          <button type="button" onclick="removePieceFromQueue(${idx})"
+            class="w-7 h-7 rounded-full hover:bg-red-500 hover:text-white flex items-center justify-center transition"
+            title="Remover peça">
+            <i class="fa-solid fa-xmark text-sm"></i>
+          </button>
+        </span>
+      `).join('');
+
+      input.classList.add('hidden');
+      select.classList.remove('hidden');
+      label.setAttribute('for', 'componenteSelect');
+
+      const currentVal = (hidden.value || '').toUpperCase();
+      select.innerHTML = `<option value="">Selecione o componente...</option>` +
+        state.piecesQueue.map(piece => `
+          <option value="${piece.replace(/"/g, '&quot;')}" ${piece === currentVal ? 'selected' : ''}>${piece}</option>
+        `).join('');
+    }
+
+    // ==============================
+    // AVARIAS E FOTOS (5 OU 10)
     // ==============================
     function getMaxPhotos() {
       return state.condition === 'COM AVARIA' ? 10 : 5;
@@ -788,98 +737,94 @@
 
     function setCondition(cond) {
       state.condition = cond;
-      updateConditionButtons();
+      updateConditionUI();
       renderPhotosGrid();
-      onFormChange();
+      scheduleAutosave();
     }
 
-    function updateConditionButtons() {
+    function updateConditionUI() {
       const btnNormal = document.getElementById('btnNormal');
       const btnAvaria = document.getElementById('btnAvaria');
+      const descWrap = document.getElementById('avariaDescWrapper');
 
       if (state.condition === 'NORMAL') {
-        btnNormal.className = 'p-3.5 sm:p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-500/20 text-emerald-300 shadow-lg shadow-emerald-500/10 flex flex-col items-center justify-center gap-1 transition-all active:scale-95';
-        btnAvaria.className = 'p-3.5 sm:p-4 rounded-2xl border-2 border-port-border bg-slate-900/60 text-slate-400 hover:border-red-500/50 hover:text-red-300 flex flex-col items-center justify-center gap-1 transition-all active:scale-95';
+        btnNormal.className = 'touch-btn px-4 rounded-xl border-2 border-[#1d8a68] bg-[#1d8a68]/15 text-[#1d8a68] dark:text-emerald-400 flex items-center justify-center gap-2.5 text-base font-bold transition active:scale-95';
+        btnAvaria.className = 'touch-btn px-4 rounded-xl border-2 app-card-alt flex items-center justify-center gap-2.5 text-base font-bold opacity-80 hover:opacity-100 transition active:scale-95';
+        descWrap.classList.add('hidden');
       } else {
-        btnAvaria.className = 'p-3.5 sm:p-4 rounded-2xl border-2 border-red-500 bg-red-500/20 text-red-300 shadow-lg shadow-red-500/10 flex flex-col items-center justify-center gap-1 transition-all active:scale-95';
-        btnNormal.className = 'p-3.5 sm:p-4 rounded-2xl border-2 border-port-border bg-slate-900/60 text-slate-400 hover:border-emerald-500/50 hover:text-emerald-300 flex flex-col items-center justify-center gap-1 transition-all active:scale-95';
+        btnAvaria.className = 'touch-btn px-4 rounded-xl border-2 border-[#f59e0b] bg-[#f59e0b]/15 text-amber-600 dark:text-amber-400 flex items-center justify-center gap-2.5 text-base font-bold transition active:scale-95';
+        btnNormal.className = 'touch-btn px-4 rounded-xl border-2 app-card-alt flex items-center justify-center gap-2.5 text-base font-bold opacity-80 hover:opacity-100 transition active:scale-95';
+        descWrap.classList.remove('hidden');
       }
+    }
+
+    function updatePhotoCaption(index, value) {
+      state.photoCaptions[index] = value;
+      scheduleAutosave();
     }
 
     function renderPhotosGrid() {
       const grid = document.getElementById('photosGrid');
       const max = getMaxPhotos();
       let filledCount = 0;
-
       let html = '';
+
       for (let i = 0; i < max; i++) {
         const photoData = state.photos[i];
         const num = String(i + 1).padStart(2, '0');
-        const suggestion = PHOTO_SUGGESTIONS[i] || `FOTO ${num}`;
+        const caption = state.photoCaptions[i] || DEFAULT_PHOTO_CAPTIONS[i] || `Foto ${num}`;
         if (photoData) filledCount++;
 
         if (photoData) {
           html += `
-            <div class="photo-slot relative group rounded-2xl overflow-hidden border-2 border-port-orange/70 bg-slate-900 aspect-square shadow-md">
-              <img src="${photoData}" alt="FOTO ${num}" onclick="openLightbox(${i})"
-                class="w-full h-full object-cover cursor-pointer" />
-              <div class="absolute top-1.5 left-1.5 right-1.5 flex items-center justify-between gap-1">
-                <span class="px-2 py-0.5 rounded-md bg-slate-950/85 text-port-orange text-[10px] font-black truncate">
-                  FOTO ${num}
+            <div class="photo-slot rounded-xl overflow-hidden border-2 border-sky-500/60 flex flex-col" style="background-color: var(--bg-card-alt);">
+              <div class="relative aspect-square bg-slate-900">
+                <img src="${photoData}" alt="Foto ${num}" onclick="openLightbox(${i})"
+                  class="w-full h-full object-cover cursor-pointer" />
+                <span class="font-mono-id absolute top-1.5 left-1.5 px-2 py-0.5 rounded bg-slate-950/85 text-white text-xs font-semibold">
+                  ${num}
                 </span>
-              </div>
-              <div class="absolute bottom-0 inset-x-0 p-1.5 bg-gradient-to-t from-black/95 to-transparent space-y-1">
-                <p class="text-[9px] font-bold text-slate-200 truncate text-center">${suggestion}</p>
-                <div class="flex items-center justify-between gap-1">
-                  <label class="cursor-pointer flex-1 py-1 rounded-lg bg-slate-800/90 hover:bg-port-orange hover:text-slate-950 text-[10px] font-bold text-center text-white transition">
+                <div class="absolute bottom-1.5 inset-x-1.5 flex items-center gap-1">
+                  <label class="cursor-pointer flex-1 h-9 rounded-lg bg-slate-950/85 hover:bg-sky-600 text-white text-xs font-bold flex items-center justify-center transition" title="Trocar foto">
                     <i class="fa-solid fa-rotate"></i>
                     <input type="file" accept="image/*" class="hidden" onchange="handleSinglePhoto(event, ${i})" />
                   </label>
-                  <button type="button" onclick="openLightbox(${i})" class="flex-1 py-1 rounded-lg bg-slate-800/90 hover:bg-sky-500 hover:text-slate-950 text-[10px] font-bold text-white transition">
+                  <button type="button" onclick="openLightbox(${i})"
+                    class="flex-1 h-9 rounded-lg bg-slate-950/85 hover:bg-sky-600 text-white text-xs font-bold flex items-center justify-center transition" title="Ampliar foto">
                     <i class="fa-solid fa-expand"></i>
                   </button>
-                  <button type="button" onclick="removePhoto(${i})" class="flex-1 py-1 rounded-lg bg-red-600/80 hover:bg-red-500 text-[10px] font-bold text-white transition">
+                  <button type="button" onclick="removePhoto(${i})"
+                    class="flex-1 h-9 rounded-lg bg-red-600/90 hover:bg-red-500 text-white text-xs font-bold flex items-center justify-center transition" title="Remover foto">
                     <i class="fa-solid fa-trash"></i>
                   </button>
                 </div>
+              </div>
+              <div class="p-1.5">
+                <input type="text" value="${caption.replace(/"/g, '&quot;')}"
+                  oninput="updatePhotoCaption(${i}, this.value)"
+                  placeholder="Legenda da foto"
+                  class="app-input w-full px-2 py-1.5 rounded-lg text-[14px] text-center" style="min-height: 36px;" />
               </div>
             </div>
           `;
         } else {
           html += `
-            <label class="photo-slot cursor-pointer rounded-2xl border-2 border-dashed border-port-border hover:border-port-orange bg-slate-900/70 hover:bg-slate-800/70 aspect-square flex flex-col items-center justify-center gap-1 p-2 text-center text-slate-400 hover:text-port-orange transition active:scale-95">
-              <div class="w-9 h-9 rounded-full bg-slate-800 flex items-center justify-center mb-0.5">
-                <i class="fa-solid fa-camera text-sm"></i>
-              </div>
-              <span class="text-[11px] font-black tracking-wide">FOTO ${num}</span>
-              <span class="text-[9px] font-bold text-slate-500 leading-tight">${suggestion}</span>
-              <input type="file" accept="image/*" class="hidden" onchange="handleSinglePhoto(event, ${i})" />
-            </label>
+            <div class="photo-slot rounded-xl border-2 border-dashed flex flex-col justify-between overflow-hidden" style="border-color: var(--border-input); background-color: var(--bg-card-alt);">
+              <label class="cursor-pointer aspect-square flex flex-col items-center justify-center gap-1.5 p-2 text-center hover:opacity-80 transition">
+                <i class="fa-solid fa-camera text-xl text-sky-500"></i>
+                <span class="font-display text-base font-bold">Foto ${num}</span>
+                <span class="app-helper text-xs leading-tight">${caption}</span>
+                <input type="file" accept="image/*" class="hidden" onchange="handleSinglePhoto(event, ${i})" />
+              </label>
+            </div>
           `;
         }
       }
 
       grid.innerHTML = html;
-      const badge = document.getElementById('photoCounterBadge');
-      badge.textContent = `FOTOS: ${filledCount} / ${max}`;
-      badge.className = filledCount === max
-        ? 'px-3 py-1 rounded-full text-xs font-black bg-emerald-500/20 border border-emerald-500/40 text-emerald-300'
-        : 'px-3 py-1 rounded-full text-xs font-black bg-slate-800 border border-port-border text-port-orange';
-
-      const pBar = document.getElementById('photoProgressBar');
-      if (pBar) pBar.style.width = `${Math.round((filledCount / max) * 100)}%`;
-    }
-      }
-
-      grid.innerHTML = html;
-      const badge = document.getElementById('photoCounterBadge');
-      badge.textContent = `FOTOS: ${filledCount} / ${max}`;
-      badge.className = filledCount === max
-        ? 'px-3 py-1 rounded-full text-xs font-black bg-emerald-500/20 border border-emerald-500/40 text-emerald-300'
-        : 'px-3 py-1 rounded-full text-xs font-black bg-slate-800 border border-port-border text-port-orange';
+      document.getElementById('photoCounterBadge').textContent = `${filledCount} / ${max} fotos`;
     }
 
-    // Compressão inteligente de imagem para não estourar o localStorage e manter ótima qualidade no Word
     function compressImage(file, maxWidth = 1024, quality = 0.78) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -910,13 +855,12 @@
       const file = event.target.files?.[0];
       if (!file) return;
       try {
-        const compressed = await compressImage(file);
-        state.photos[index] = compressed;
+        state.photos[index] = await compressImage(file);
         renderPhotosGrid();
-        onFormChange();
-        showToast(`FOTO ${String(index + 1).padStart(2, '0')} ADICIONADA`, 'check');
-      } catch (err) {
-        showToast('ERRO AO PROCESSAR FOTO', 'error');
+        scheduleAutosave();
+        showToast(`Foto ${String(index + 1).padStart(2, '0')} adicionada.`, 'check');
+      } catch (_) {
+        showToast('Erro ao processar a foto.', 'error');
       }
       event.target.value = '';
     }
@@ -937,26 +881,24 @@
       }
 
       renderPhotosGrid();
-      onFormChange();
-      if (added > 0) {
-        showToast(`${added} FOTO(S) ADICIONADA(S)`, 'check');
-      } else {
-        showToast(`LIMITE DE ${max} FOTOS ATINGIDO`, 'warning');
-      }
+      scheduleAutosave();
+      showToast(added > 0 ? `${added} foto(s) adicionada(s).` : `Limite de ${max} fotos atingido.`, added > 0 ? 'check' : 'warning');
       event.target.value = '';
     }
 
     function removePhoto(index) {
       state.photos[index] = null;
       renderPhotosGrid();
-      onFormChange();
-      showToast(`FOTO ${String(index + 1).padStart(2, '0')} REMOVIDA`, 'info');
+      scheduleAutosave();
+      showToast(`Foto ${String(index + 1).padStart(2, '0')} removida.`, 'info');
     }
 
     function openLightbox(index) {
       const dataUrl = state.photos[index];
       if (!dataUrl) return;
-      document.getElementById('lightboxTitle').textContent = `FOTO ${String(index + 1).padStart(2, '0')}`;
+      const num = String(index + 1).padStart(2, '0');
+      const cap = state.photoCaptions[index] || `Foto ${num}`;
+      document.getElementById('lightboxTitle').textContent = `Foto ${num} • ${cap}`;
       document.getElementById('lightboxImg').src = dataUrl;
       document.getElementById('lightboxModal').classList.remove('hidden');
     }
@@ -967,7 +909,7 @@
     }
 
     // ==============================
-    // PROGRESSO & AUTOSAVE
+    // AUTOSAVE E DADOS
     // ==============================
     function collectFormData() {
       const fields = {};
@@ -975,70 +917,59 @@
         const el = document.getElementById(id);
         fields[id] = el ? el.value.trim().toUpperCase() : '';
       });
+      if (!fields.operacao) fields.operacao = 'EXPEDIÇÃO';
       return {
         id: state.id || `SAIDA_${Date.now()}`,
         updatedAt: new Date().toISOString(),
-        selectedPieceId: state.selectedPieceId,
-        piecesQueue: state.piecesQueue,
+        piecesQueue: state.piecesQueue.map(p => p.toUpperCase()),
         condition: state.condition,
         fields,
-        photos: state.photos.slice(0, 10)
+        photos: state.photos.slice(0, 10),
+        photoCaptions: state.photoCaptions.slice(0, 10)
       };
     }
 
     function applyFormData(record) {
       state.id = record.id || null;
-      state.selectedPieceId = record.selectedPieceId || null;
-      state.piecesQueue = Array.isArray(record.piecesQueue) ? record.piecesQueue : [];
+      state.piecesQueue = Array.isArray(record.piecesQueue) ? record.piecesQueue.map(p => p.toUpperCase()) : [];
       state.condition = record.condition === 'COM AVARIA' ? 'COM AVARIA' : 'NORMAL';
       state.photos = new Array(10).fill(null);
       if (Array.isArray(record.photos)) {
         record.photos.slice(0, 10).forEach((p, idx) => { state.photos[idx] = p || null; });
       }
+      state.photoCaptions = [...DEFAULT_PHOTO_CAPTIONS];
+      if (Array.isArray(record.photoCaptions)) {
+        record.photoCaptions.slice(0, 10).forEach((c, idx) => {
+          if (c) state.photoCaptions[idx] = c;
+        });
+      }
       FORM_FIELDS.forEach(id => {
         const el = document.getElementById(id);
-        if (el) el.value = (record.fields?.[id] || '').toUpperCase();
+        if (!el) return;
+        const val = (record.fields?.[id] || '').toUpperCase();
+        el.value = (id === 'operacao' && !val) ? 'EXPEDIÇÃO' : val;
       });
       renderPiecesQueue();
-      updateConditionButtons();
+      updateConditionUI();
       renderPhotosGrid();
-      updateProgress();
-    }
-
-    function updateProgress() {
-      const requiredFields = FORM_FIELDS.filter(id => id !== 'observacao');
-      let filled = 0;
-      requiredFields.forEach(id => {
-        if (document.getElementById(id)?.value.trim()) filled++;
-      });
-
-      const maxPhotos = getMaxPhotos();
-      const filledPhotos = state.photos.slice(0, maxPhotos).filter(Boolean).length;
-
-      const total = requiredFields.length + 1; // +1 bloco de fotos proporcional
-      const score = filled + (filledPhotos / maxPhotos);
-      const pct = Math.min(100, Math.round((score / total) * 100));
-
-      document.getElementById('progressBar').style.width = `${pct}%`;
-      document.getElementById('progressText').textContent = `${pct}%`;
     }
 
     function scheduleAutosave() {
       const statusEl = document.getElementById('autosaveStatus');
-      statusEl.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> SALVANDO...';
-      statusEl.className = 'text-amber-300 flex items-center gap-1';
+      statusEl.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Salvando...';
+      statusEl.className = 'text-[14px] font-semibold text-amber-500 flex items-center gap-1.5';
 
       clearTimeout(autosaveTimer);
       autosaveTimer = setTimeout(() => {
         try {
           localStorage.setItem(DRAFT_KEY, JSON.stringify(collectFormData()));
-          statusEl.innerHTML = '<i class="fa-solid fa-cloud-check"></i> RASCUNHO SALVO';
-          statusEl.className = 'text-emerald-400 flex items-center gap-1';
-        } catch (err) {
-          statusEl.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> ARMAZENAMENTO CHEIO';
-          statusEl.className = 'text-red-400 flex items-center gap-1';
+          statusEl.innerHTML = '<i class="fa-solid fa-circle-check"></i> Rascunho salvo';
+          statusEl.className = 'text-[14px] font-semibold text-emerald-500 flex items-center gap-1.5';
+        } catch (_) {
+          statusEl.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> Armazenamento cheio';
+          statusEl.className = 'text-[14px] font-semibold text-red-500 flex items-center gap-1.5';
         }
-      }, 350);
+      }, 300);
     }
 
     function loadDraft() {
@@ -1047,15 +978,17 @@
         if (raw) {
           applyFormData(JSON.parse(raw));
         } else {
-          document.getElementById('data').value = getTodayDateString();
+          document.getElementById('dataExpedicao').value = getTodayDateString();
+          document.getElementById('operacao').value = 'EXPEDIÇÃO';
         }
       } catch (_) {
-        document.getElementById('data').value = getTodayDateString();
+        document.getElementById('dataExpedicao').value = getTodayDateString();
+        document.getElementById('operacao').value = 'EXPEDIÇÃO';
       }
     }
 
     // ==============================
-    // HISTÓRICO LOCAL
+    // HISTÓRICO
     // ==============================
     function getHistory() {
       try {
@@ -1068,8 +1001,8 @@
     function saveHistory(list) {
       try {
         localStorage.setItem(HISTORY_KEY, JSON.stringify(list));
-      } catch (err) {
-        showToast('LIMITE DE ARMAZENAMENTO LOCAL ATINGIDO', 'warning');
+      } catch (_) {
+        showToast('Limite de armazenamento local atingido.', 'warning');
       }
       updateHistoryBadge();
     }
@@ -1079,22 +1012,15 @@
     }
 
     function saveCurrentToHistory(notify = false) {
-      if (state.selectedPieceId) {
-        const p = state.piecesQueue.find(item => item.id === state.selectedPieceId);
-        if (p) p.status = 'CONCLUÍDO';
-        renderPiecesQueue();
-      }
       const record = collectFormData();
       state.id = record.id;
       const list = getHistory();
       const idx = list.findIndex(item => item.id === record.id);
-      if (idx >= 0) {
-        list[idx] = record;
-      } else {
-        list.unshift(record);
-      }
-      saveHistory(list.slice(0, 30)); // mantém até 30 registros recentes
-      if (notify) showToast('SAÍDA SALVA NO HISTÓRICO!', 'check');
+      if (idx >= 0) list[idx] = record;
+      else list.unshift(record);
+      saveHistory(list.slice(0, 30));
+      scheduleAutosave();
+      if (notify) showToast('Saída salva no histórico.', 'check');
     }
 
     function openHistoryModal() {
@@ -1102,9 +1028,9 @@
       const container = document.getElementById('historyList');
       if (!list.length) {
         container.innerHTML = `
-          <div class="text-center py-10 text-slate-400 space-y-2">
-            <i class="fa-solid fa-folder-open text-3xl text-slate-600"></i>
-            <p class="text-xs font-bold">NENHUMA SAÍDA SALVA NO HISTÓRICO AINDA.</p>
+          <div class="text-center py-10 app-helper space-y-2">
+            <i class="fa-solid fa-folder-open text-3xl opacity-50"></i>
+            <p>Nenhuma saída salva no histórico ainda.</p>
           </div>
         `;
       } else {
@@ -1113,31 +1039,28 @@
           const maxP = isAvaria ? 10 : 5;
           const pCount = (item.photos || []).slice(0, maxP).filter(Boolean).length;
           return `
-            <div class="bg-slate-900/90 border border-port-border rounded-2xl p-3.5 space-y-2.5">
+            <div class="app-card-alt rounded-xl p-4 space-y-3">
               <div class="flex items-start justify-between gap-2">
                 <div class="min-w-0">
-                  <p class="text-xs font-black text-white truncate">
-                    ${item.fields?.idEquipamento || 'SEM ID'} • ${item.fields?.equipamento || 'SEM EQUIPAMENTO'}
+                  <p class="font-mono-id text-sm font-bold truncate">
+                    ${item.fields?.idEquipamento || 'SEM ID'} • ${item.fields?.componente || 'SEM PEÇA'}
                   </p>
-                  <p class="text-[11px] font-bold text-slate-400 truncate">
-                    NAVIO: ${item.fields?.navio || '-'} | DATA: ${formatDateBR(item.fields?.data)}
+                  <p class="app-helper truncate mt-0.5">
+                    ${item.fields?.cliente || '-'} • Placa ${item.fields?.placa || '-'} • ${formatDateBR(item.fields?.dataExpedicao)}
                   </p>
                 </div>
-                <span class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-black ${isAvaria ? 'bg-red-500/20 text-red-300 border border-red-500/30' : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'}">
-                  ${item.condition} (${pCount}/${maxP})
+                <span class="shrink-0 px-2.5 py-1 rounded-full text-xs font-bold ${isAvaria ? 'bg-amber-500/20 text-amber-500 border border-amber-500/40' : 'bg-emerald-500/20 text-emerald-500 border border-emerald-500/40'}">
+                  ${isAvaria ? 'Com avaria' : 'Normal'} (${pCount}/${maxP})
                 </span>
               </div>
-              <div class="flex flex-wrap items-center gap-1.5">
-                <button type="button" onclick="editHistoryItem(${idx})" class="flex-1 py-1.5 rounded-lg bg-slate-800 hover:bg-port-orange hover:text-slate-950 text-[10px] font-black text-slate-200 transition">
-                  <i class="fa-solid fa-pen"></i> EDITAR
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="editHistoryItem(${idx})" class="touch-btn flex-1 px-3 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-sm font-bold transition">
+                  <i class="fa-solid fa-pen mr-1"></i> Abrir
                 </button>
-                <button type="button" onclick="duplicateHistoryItem(${idx})" class="flex-1 py-1.5 rounded-lg bg-slate-800 hover:bg-sky-500 hover:text-slate-950 text-[10px] font-black text-slate-200 transition">
-                  <i class="fa-solid fa-copy"></i> DUPLICAR
+                <button type="button" onclick="exportHistoryItem(${idx})" class="touch-btn flex-1 px-3 rounded-lg bg-[#1d8a68] hover:bg-[#177356] text-white text-sm font-bold transition">
+                  <i class="fa-solid fa-file-word mr-1"></i> Word
                 </button>
-                <button type="button" onclick="exportHistoryItem(${idx})" class="flex-1 py-1.5 rounded-lg bg-port-orange/20 hover:bg-port-orange hover:text-slate-950 text-[10px] font-black text-port-orange transition">
-                  <i class="fa-solid fa-file-word"></i> WORD
-                </button>
-                <button type="button" onclick="deleteHistoryItem(${idx})" class="px-2.5 py-1.5 rounded-lg bg-red-500/15 hover:bg-red-500 text-red-300 hover:text-white text-[10px] font-black transition">
+                <button type="button" onclick="deleteHistoryItem(${idx})" class="touch-btn px-3.5 rounded-lg bg-red-500/15 hover:bg-red-500 text-red-500 hover:text-white text-sm font-bold transition" title="Excluir">
                   <i class="fa-solid fa-trash"></i>
                 </button>
               </div>
@@ -1158,20 +1081,7 @@
       applyFormData(item);
       scheduleAutosave();
       closeHistoryModal();
-      showToast('REGISTRO CARREGADO PARA EDIÇÃO', 'info');
-    }
-
-    function duplicateHistoryItem(idx) {
-      const item = getHistory()[idx];
-      if (!item) return;
-      const clone = JSON.parse(JSON.stringify(item));
-      clone.id = `SAIDA_${Date.now()}`;
-      clone.fields.idEquipamento = '';
-      clone.photos = new Array(10).fill(null);
-      applyFormData(clone);
-      scheduleAutosave();
-      closeHistoryModal();
-      showToast('SAÍDA DUPLICADA (INFORME NOVO ID E FOTOS)', 'check');
+      showToast('Registro recarregado.', 'info');
     }
 
     function deleteHistoryItem(idx) {
@@ -1179,7 +1089,7 @@
       list.splice(idx, 1);
       saveHistory(list);
       openHistoryModal();
-      showToast('REGISTRO REMOVIDO', 'info');
+      showToast('Registro removido.', 'info');
     }
 
     async function exportHistoryItem(idx) {
@@ -1189,44 +1099,58 @@
     }
 
     // ==============================
-    // NOVA SAÍDA E LIMPAR FORMULÁRIO
+    // LIMPAR COM CONFIRMAÇÃO
     // ==============================
-    function clearFormInternal() {
+    function clearFormInternal(keepQueue = false) {
       state.id = null;
-      state.selectedPieceId = null;
-      state.piecesQueue = [];
+      if (!keepQueue) state.piecesQueue = [];
       state.condition = 'NORMAL';
       state.photos = new Array(10).fill(null);
+      state.photoCaptions = [...DEFAULT_PHOTO_CAPTIONS];
       FORM_FIELDS.forEach(id => {
         const el = document.getElementById(id);
-        if (el) el.value = id === 'data' ? getTodayDateString() : '';
+        if (!el) return;
+        if (id === 'dataExpedicao') el.value = getTodayDateString();
+        else if (id === 'operacao') el.value = 'EXPEDIÇÃO';
+        else el.value = '';
       });
+      document.getElementById('componenteInput').value = '';
       renderPiecesQueue();
-      updateConditionButtons();
+      updateConditionUI();
       renderPhotosGrid();
-      updateProgress();
       scheduleAutosave();
     }
 
-    function confirmClearForm() {
+    function confirmClearFormKeepQueue() {
       openConfirmModal(
-        'LIMPAR FORMULÁRIO',
-        'DESEJA APAGAR TODOS OS CAMPOS E FOTOS DO FORMULÁRIO ATUAL? OS REGISTROS JÁ SALVOS NO HISTÓRICO SERÃO MANTIDOS.',
+        'Limpar formulário (manter fila)?',
+        'Os campos preenchidos e as fotos atuais serão apagados, mas a lista de peças da carreta será mantida.',
         () => {
-          clearFormInternal();
-          showToast('FORMULÁRIO LIMPO', 'info');
+          clearFormInternal(true);
+          showToast('Formulário limpo (fila mantida).', 'info');
+        }
+      );
+    }
+
+    function confirmClearAll() {
+      openConfirmModal(
+        'Limpar tudo?',
+        'Deseja apagar o formulário, as fotos e também a lista de peças desta carreta? O histórico salvo será mantido.',
+        () => {
+          clearFormInternal(false);
+          showToast('Formulário e fila limpos.', 'info');
         }
       );
     }
 
     function startNewEntry() {
       openConfirmModal(
-        'NOVA SAÍDA',
-        'O REGISTRO ATUAL SERÁ SALVO NO HISTÓRICO E UM NOVO FORMULÁRIO EM BRANCO SERÁ INICIADO.',
+        'Iniciar nova saída?',
+        'O registro atual será salvo no histórico e um novo formulário em branco será aberto (mantendo a fila de peças).',
         () => {
           saveCurrentToHistory(false);
-          clearFormInternal();
-          showToast('NOVA SAÍDA INICIADA!', 'check');
+          clearFormInternal(true);
+          showToast('Nova saída iniciada.', 'check');
         }
       );
     }
@@ -1248,7 +1172,7 @@
     }
 
     // ==============================
-    // FORMATAÇÃO E HELPERS
+    // HELPERS E EXPORTAÇÃO WORD
     // ==============================
     function formatDateBR(dateStr) {
       if (!dateStr) return '-';
@@ -1256,34 +1180,42 @@
       return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : dateStr.toUpperCase();
     }
 
-    function formatDateTimeBR(dtStr) {
-      if (!dtStr) return '-';
-      const [datePart, timePart] = dtStr.split('T');
-      return `${formatDateBR(datePart)} ${timePart || ''}`.trim();
-    }
-
     function sanitizeFilename(str) {
-      return (str || 'SEM_ID')
-        .toUpperCase()
-        .replace(/[^A-Z0-9_-]/g, '_')
-        .replace(/_+/g, '_')
-        .slice(0, 40);
+      return (str || 'SEM_ID').toUpperCase().replace(/[^A-Z0-9_-]/g, '_').replace(/_+/g, '_').slice(0, 40);
     }
 
     function dataUrlToUint8Array(dataUrl) {
       const base64 = dataUrl.split(',')[1];
       const binary = atob(base64);
-      const len = binary.length;
-      const bytes = new Uint8Array(len);
-      for (let i = 0; i < len; i++) {
-        bytes[i] = binary.charCodeAt(i);
-      }
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
       return bytes;
     }
 
-    // ==============================
-    // EXPORTAÇÃO PARA WORD (.DOCX REAL + FALLBACK .DOC)
-    // ==============================
+    function getAvariasText(record) {
+      if (record.condition === 'NORMAL') return 'NORMAL (SEM AVARIAS)';
+      const desc = (record.fields.avariasDescricao || '').trim().toUpperCase();
+      return desc ? `COM AVARIA - ${desc}` : 'COM AVARIA';
+    }
+
+    function getOrderedPairs(record) {
+      const f = record.fields;
+      return [
+        ['CLIENTE', (f.cliente || '-').toUpperCase()],
+        ['PROJETO', (f.projeto || '-').toUpperCase()],
+        ['NAVIO', (f.navio || '-').toUpperCase()],
+        ['COMPONENTE (PEÇA)', (f.componente || '-').toUpperCase()],
+        ['ID', (f.idEquipamento || '-').toUpperCase()],
+        ['OPERADOR', (f.operador || '-').toUpperCase()],
+        ['OPERAÇÃO', (f.operacao || 'EXPEDIÇÃO').toUpperCase()],
+        ['TRANSPORTADORA', (f.transportadora || '-').toUpperCase()],
+        ['DATA EXPEDIÇÃO', formatDateBR(f.dataExpedicao)],
+        ['PLACA', (f.placa || '-').toUpperCase()],
+        ['AVARIAS', getAvariasText(record)],
+        ['OBSERVAÇÃO', (f.observacao || 'SEM OBSERVAÇÕES ADICIONAIS.').toUpperCase()]
+      ];
+    }
+
     async function exportToWord() {
       const record = collectFormData();
       saveCurrentToHistory(false);
@@ -1294,24 +1226,24 @@
       const btn = document.getElementById('btnExportWord');
       const originalHtml = btn.innerHTML;
       btn.disabled = true;
-      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin text-lg"></i> GERANDO RELATÓRIO...';
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin text-lg"></i> Gerando relatório...';
 
       const idClean = sanitizeFilename(record.fields.idEquipamento);
-      const dateClean = sanitizeFilename(record.fields.data || getTodayDateString());
-      const baseFilename = `RELATORIO_SAIDA_${idClean}_${dateClean}`;
+      const dateClean = sanitizeFilename(record.fields.dataExpedicao || getTodayDateString());
+      const baseFilename = `RELATORIO_EXPEDICAO_${idClean}_${dateClean}`;
 
       try {
         if (window.docx) {
           await buildDocxFile(record, `${baseFilename}.docx`);
-          showToast('RELATÓRIO .DOCX GERADO COM SUCESSO!', 'check');
+          showToast('Relatório .docx gerado com sucesso.', 'check');
         } else {
           buildFallbackDocFile(record, `${baseFilename}.doc`);
-          showToast('RELATÓRIO WORD (.DOC) GERADO!', 'check');
+          showToast('Relatório Word (.doc) gerado.', 'check');
         }
       } catch (err) {
         console.error('Erro ao gerar .docx, usando fallback .doc:', err);
         buildFallbackDocFile(record, `${baseFilename}.doc`);
-        showToast('RELATÓRIO WORD (.DOC) GERADO!', 'check');
+        showToast('Relatório Word (.doc) gerado.', 'check');
       } finally {
         btn.disabled = false;
         btn.innerHTML = originalHtml;
@@ -1324,86 +1256,75 @@
         WidthType, AlignmentType, BorderStyle, ShadingType, ImageRun
       } = window.docx;
 
-      const f = record.fields;
       const isAvaria = record.condition === 'COM AVARIA';
       const maxPhotos = isAvaria ? 10 : 5;
+      const orderedPairs = getOrderedPairs(record);
+
       const activePhotos = [];
       for (let i = 0; i < maxPhotos; i++) {
         if (record.photos[i]) {
-          activePhotos.push({ num: String(i + 1).padStart(2, '0'), dataUrl: record.photos[i] });
+          activePhotos.push({
+            num: String(i + 1).padStart(2, '0'),
+            caption: (record.photoCaptions?.[i] || DEFAULT_PHOTO_CAPTIONS[i] || `FOTO ${String(i + 1).padStart(2, '0')}`).toUpperCase(),
+            dataUrl: record.photos[i]
+          });
         }
       }
 
       const borderThin = { style: BorderStyle.SINGLE, size: 4, color: 'CBD5E1' };
       const allBorders = { top: borderThin, bottom: borderThin, left: borderThin, right: borderThin };
 
-      const makeInfoRow = (label, value, highlightBg = null, highlightColor = '0F172A') => {
+      const rows = orderedPairs.map(([label, value]) => {
+        const isAvariaRow = label === 'AVARIAS';
+        const highlightBg = isAvariaRow ? (isAvaria ? 'FEF3C7' : 'DCFCE7') : null;
+        const highlightColor = isAvariaRow ? (isAvaria ? '92400E' : '166534') : '0F172A';
         return new TableRow({
           children: [
             new TableCell({
               width: { size: 36, type: WidthType.PERCENTAGE },
-              shading: { fill: '0F172A', type: ShadingType.CLEAR },
+              shading: { fill: '13263A', type: ShadingType.CLEAR },
               borders: allBorders,
-              margins: { top: 100, bottom: 100, left: 140, right: 140 },
+              margins: { top: 95, bottom: 95, left: 140, right: 140 },
               children: [new Paragraph({
-                children: [new TextRun({ text: label.toUpperCase(), bold: true, color: 'FFFFFF', size: 20, font: 'Calibri' })]
+                children: [new TextRun({ text: `${label}:`, bold: true, color: 'FFFFFF', size: 20, font: 'Calibri' })]
               })]
             }),
             new TableCell({
               width: { size: 64, type: WidthType.PERCENTAGE },
               shading: highlightBg ? { fill: highlightBg, type: ShadingType.CLEAR } : undefined,
               borders: allBorders,
-              margins: { top: 100, bottom: 100, left: 140, right: 140 },
+              margins: { top: 95, bottom: 95, left: 140, right: 140 },
               children: [new Paragraph({
-                children: [new TextRun({ text: (value || '-').toUpperCase(), bold: Boolean(highlightBg), color: highlightColor, size: 20, font: 'Calibri' })]
+                children: [new TextRun({ text: value || '-', bold: isAvariaRow, color: highlightColor, size: 20, font: label === 'ID' || label === 'PLACA' ? 'Consolas' : 'Calibri' })]
               })]
             })
           ]
         });
-      };
-
-      const infoTable = new Table({
-        width: { size: 100, type: WidthType.PERCENTAGE },
-        rows: [
-          makeInfoRow('CONDIÇÃO DA CARGA', record.condition, isAvaria ? 'FEE2E2' : 'DCFCE7', isAvaria ? '991B1B' : '166534'),
-          makeInfoRow('NAVIO', f.navio),
-          makeInfoRow('DATA', formatDateBR(f.data)),
-          makeInfoRow('EQUIPAMENTO', f.equipamento),
-          makeInfoRow('ID DO EQUIPAMENTO', f.idEquipamento),
-          makeInfoRow('PROJETO', f.projeto),
-          makeInfoRow('TRANSPORTADORA', f.transportadora),
-          makeInfoRow('OPERADORA DE EXPEDIÇÃO', f.operadora),
-          makeInfoRow('DATA DE CHEGADA DA CARRETA', formatDateTimeBR(f.dataChegada)),
-          makeInfoRow('INÍCIO DO CARREGAMENTO', formatDateTimeBR(f.inicioCarregamento)),
-          makeInfoRow('DATA DE LIBERAÇÃO', formatDateTimeBR(f.dataLiberacao)),
-          makeInfoRow('OBSERVAÇÃO', f.observacao || 'SEM OBSERVAÇÕES ADICIONAIS.')
-        ]
       });
 
       const children = [
         new Paragraph({
           alignment: AlignmentType.CENTER,
           spacing: { after: 60 },
-          shading: { fill: '0F172A', type: ShadingType.CLEAR },
-          children: [new TextRun({ text: 'RELATÓRIO DE CONTROLE DE SAÍDA DE CARRETA', bold: true, size: 30, color: 'F59E0B', font: 'Calibri' })]
+          shading: { fill: '13263A', type: ShadingType.CLEAR },
+          children: [new TextRun({ text: 'RELATÓRIO DE EXPEDIÇÃO', bold: true, size: 30, color: '60A5FA', font: 'Calibri' })]
         }),
         new Paragraph({
           alignment: AlignmentType.CENTER,
-          spacing: { after: 240 },
-          children: [new TextRun({ text: 'PORTO DO PECÉM • TMUT 5 • EXPEDIÇÃO PORTUÁRIA', bold: true, size: 18, color: '475569', font: 'Calibri' })]
+          spacing: { after: 220 },
+          children: [new TextRun({ text: 'EXPEDIÇÃO PORTUÁRIA • CONTROLE DE SAÍDAS DE CARRETAS - PORTO', bold: true, size: 18, color: '475569', font: 'Calibri' })]
         }),
         new Paragraph({
-          spacing: { before: 100, after: 120 },
-          children: [new TextRun({ text: '1. DADOS DA OPERAÇÃO E DA CARRETA', bold: true, size: 22, color: '0F172A', font: 'Calibri' })]
+          spacing: { before: 80, after: 120 },
+          children: [new TextRun({ text: '1. DADOS DA EXPEDIÇÃO', bold: true, size: 22, color: '13263A', font: 'Calibri' })]
         }),
-        infoTable,
+        new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, rows }),
         new Paragraph({
-          spacing: { before: 300, after: 140 },
-          children: [new TextRun({ text: `2. REGISTRO FOTOGRÁFICO (${activePhotos.length} / ${maxPhotos} FOTOS)`, bold: true, size: 22, color: '0F172A', font: 'Calibri' })]
+          spacing: { before: 280, after: 120 },
+          children: [new TextRun({ text: `2. REGISTRO FOTOGRÁFICO (${activePhotos.length} / ${maxPhotos} FOTOS)`, bold: true, size: 22, color: '13263A', font: 'Calibri' })]
         })
       ];
 
-      // Grade de fotos: 2 fotos por linha
       if (activePhotos.length > 0) {
         const photoRows = [];
         for (let i = 0; i < activePhotos.length; i += 2) {
@@ -1411,7 +1332,6 @@
           for (let j = 0; j < 2; j++) {
             const p = activePhotos[i + j];
             if (p) {
-              const imgBytes = dataUrlToUint8Array(p.dataUrl);
               cells.push(new TableCell({
                 width: { size: 50, type: WidthType.PERCENTAGE },
                 borders: allBorders,
@@ -1419,12 +1339,12 @@
                 children: [
                   new Paragraph({
                     alignment: AlignmentType.CENTER,
-                    children: [new ImageRun({ data: imgBytes, transformation: { width: 255, height: 190 } })]
+                    children: [new ImageRun({ data: dataUrlToUint8Array(p.dataUrl), transformation: { width: 255, height: 190 } })]
                   }),
                   new Paragraph({
                     alignment: AlignmentType.CENTER,
                     spacing: { before: 60 },
-                    children: [new TextRun({ text: `FOTO ${p.num}`, bold: true, size: 18, color: '0F172A', font: 'Calibri' })]
+                    children: [new TextRun({ text: `FOTO ${p.num} - ${p.caption}`, bold: true, size: 17, color: '13263A', font: 'Calibri' })]
                   })
                 ]
               }));
@@ -1438,10 +1358,7 @@
           }
           photoRows.push(new TableRow({ children: cells }));
         }
-        children.push(new Table({
-          width: { size: 100, type: WidthType.PERCENTAGE },
-          rows: photoRows
-        }));
+        children.push(new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, rows: photoRows }));
       } else {
         children.push(new Paragraph({
           children: [new TextRun({ text: 'NENHUMA FOTO ANEXADA A ESTE RELATÓRIO.', italics: true, color: '64748B', size: 20, font: 'Calibri' })]
@@ -1468,15 +1385,31 @@
       }
     }
 
-    // Fallback infalível em HTML estruturado compatível com Microsoft Word (.doc)
     function buildFallbackDocFile(record, filename) {
-      const f = record.fields;
       const isAvaria = record.condition === 'COM AVARIA';
       const maxPhotos = isAvaria ? 10 : 5;
+      const orderedPairs = getOrderedPairs(record);
+
+      const rowsHtml = orderedPairs.map(([label, value]) => {
+        const isAvariaRow = label === 'AVARIAS';
+        const valBg = isAvariaRow ? (isAvaria ? '#FEF3C7' : '#DCFCE7') : '#FFFFFF';
+        const valColor = isAvariaRow ? (isAvaria ? '#92400E' : '#166534') : '#0F172A';
+        return `
+          <tr>
+            <td style="width:36%; background:#13263a; color:#ffffff; font-weight:bold; padding:7px; border:1px solid #cbd5e1;">${label}:</td>
+            <td style="background:${valBg}; color:${valColor}; font-weight:${isAvariaRow ? 'bold' : 'normal'}; padding:7px; border:1px solid #cbd5e1;">${value}</td>
+          </tr>
+        `;
+      }).join('');
+
       const activePhotos = [];
       for (let i = 0; i < maxPhotos; i++) {
         if (record.photos[i]) {
-          activePhotos.push({ num: String(i + 1).padStart(2, '0'), dataUrl: record.photos[i] });
+          activePhotos.push({
+            num: String(i + 1).padStart(2, '0'),
+            caption: (record.photoCaptions?.[i] || DEFAULT_PHOTO_CAPTIONS[i] || `FOTO ${String(i + 1).padStart(2, '0')}`).toUpperCase(),
+            dataUrl: record.photos[i]
+          });
         }
       }
 
@@ -1488,43 +1421,24 @@
           <tr>
             <td style="width:50%; text-align:center; border:1px solid #cbd5e1; padding:8px;">
               <img src="${p1.dataUrl}" width="260" style="max-width:100%; height:auto;" />
-              <div style="font-weight:bold; font-size:11px; margin-top:6px;">FOTO ${p1.num}</div>
+              <div style="font-weight:bold; font-size:11px; margin-top:6px;">FOTO ${p1.num} - ${p1.caption}</div>
             </td>
             <td style="width:50%; text-align:center; border:1px solid #cbd5e1; padding:8px;">
-              ${p2 ? `<img src="${p2.dataUrl}" width="260" style="max-width:100%; height:auto;" /><div style="font-weight:bold; font-size:11px; margin-top:6px;">FOTO ${p2.num}</div>` : ''}
+              ${p2 ? `<img src="${p2.dataUrl}" width="260" style="max-width:100%; height:auto;" /><div style="font-weight:bold; font-size:11px; margin-top:6px;">FOTO ${p2.num} - ${p2.caption}</div>` : ''}
             </td>
           </tr>
         `;
       }
 
-      const statusBg = isAvaria ? '#FEE2E2' : '#DCFCE7';
-      const statusColor = isAvaria ? '#991B1B' : '#166534';
-
       const htmlContent = `
         <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
-        <head><meta charset='utf-8'><title>RELATÓRIO DE SAÍDA</title></head>
+        <head><meta charset='utf-8'><title>RELATÓRIO DE EXPEDIÇÃO</title></head>
         <body style="font-family:Calibri,Arial,sans-serif; text-transform:uppercase; color:#0f172a;">
-          <div style="background:#0f172a; color:#f59e0b; padding:14px; text-align:center; font-size:18px; font-weight:bold;">
-            RELATÓRIO DE CONTROLE DE SAÍDA DE CARRETA
+          <div style="background:#13263a; color:#60a5fa; padding:14px; text-align:center; font-size:18px; font-weight:bold;">
+            RELATÓRIO DE EXPEDIÇÃO
           </div>
-          <p style="text-align:center; font-size:11px; color:#475569; font-weight:bold; margin-top:4px;">
-            PORTO DO PECÉM • TMUT 5 • EXPEDIÇÃO PORTUÁRIA
-          </p>
-          <h3 style="font-size:13px; margin-top:16px;">1. DADOS DA OPERAÇÃO E DA CARRETA</h3>
-          <table style="width:100%; border-collapse:collapse; font-size:12px;">
-            <tr><td style="width:36%; background:#0f172a; color:#fff; font-weight:bold; padding:7px; border:1px solid #cbd5e1;">CONDIÇÃO DA CARGA</td><td style="background:${statusBg}; color:${statusColor}; font-weight:bold; padding:7px; border:1px solid #cbd5e1;">${record.condition}</td></tr>
-            <tr><td style="background:#0f172a; color:#fff; font-weight:bold; padding:7px; border:1px solid #cbd5e1;">NAVIO</td><td style="padding:7px; border:1px solid #cbd5e1;">${f.navio || '-'}</td></tr>
-            <tr><td style="background:#0f172a; color:#fff; font-weight:bold; padding:7px; border:1px solid #cbd5e1;">DATA</td><td style="padding:7px; border:1px solid #cbd5e1;">${formatDateBR(f.data)}</td></tr>
-            <tr><td style="background:#0f172a; color:#fff; font-weight:bold; padding:7px; border:1px solid #cbd5e1;">EQUIPAMENTO</td><td style="padding:7px; border:1px solid #cbd5e1;">${f.equipamento || '-'}</td></tr>
-            <tr><td style="background:#0f172a; color:#fff; font-weight:bold; padding:7px; border:1px solid #cbd5e1;">ID DO EQUIPAMENTO</td><td style="padding:7px; border:1px solid #cbd5e1;">${f.idEquipamento || '-'}</td></tr>
-            <tr><td style="background:#0f172a; color:#fff; font-weight:bold; padding:7px; border:1px solid #cbd5e1;">PROJETO</td><td style="padding:7px; border:1px solid #cbd5e1;">${f.projeto || '-'}</td></tr>
-            <tr><td style="background:#0f172a; color:#fff; font-weight:bold; padding:7px; border:1px solid #cbd5e1;">TRANSPORTADORA</td><td style="padding:7px; border:1px solid #cbd5e1;">${f.transportadora || '-'}</td></tr>
-            <tr><td style="background:#0f172a; color:#fff; font-weight:bold; padding:7px; border:1px solid #cbd5e1;">OPERADORA DE EXPEDIÇÃO</td><td style="padding:7px; border:1px solid #cbd5e1;">${f.operadora || '-'}</td></tr>
-            <tr><td style="background:#0f172a; color:#fff; font-weight:bold; padding:7px; border:1px solid #cbd5e1;">DATA DE CHEGADA DA CARRETA</td><td style="padding:7px; border:1px solid #cbd5e1;">${formatDateTimeBR(f.dataChegada)}</td></tr>
-            <tr><td style="background:#0f172a; color:#fff; font-weight:bold; padding:7px; border:1px solid #cbd5e1;">INÍCIO DO CARREGAMENTO</td><td style="padding:7px; border:1px solid #cbd5e1;">${formatDateTimeBR(f.inicioCarregamento)}</td></tr>
-            <tr><td style="background:#0f172a; color:#fff; font-weight:bold; padding:7px; border:1px solid #cbd5e1;">DATA DE LIBERAÇÃO</td><td style="padding:7px; border:1px solid #cbd5e1;">${formatDateTimeBR(f.dataLiberacao)}</td></tr>
-            <tr><td style="background:#0f172a; color:#fff; font-weight:bold; padding:7px; border:1px solid #cbd5e1;">OBSERVAÇÃO</td><td style="padding:7px; border:1px solid #cbd5e1;">${f.observacao || 'SEM OBSERVAÇÕES ADICIONAIS.'}</td></tr>
-          </table>
+          <h3 style="font-size:13px; margin-top:16px;">1. DADOS DA EXPEDIÇÃO</h3>
+          <table style="width:100%; border-collapse:collapse; font-size:12px;">${rowsHtml}</table>
           <h3 style="font-size:13px; margin-top:18px;">2. REGISTRO FOTOGRÁFICO (${activePhotos.length} / ${maxPhotos} FOTOS)</h3>
           ${activePhotos.length ? `<table style="width:100%; border-collapse:collapse;">${photosHtml}</table>` : '<p style="font-size:12px;">NENHUMA FOTO ANEXADA.</p>'}
         </body>
@@ -1545,19 +1459,18 @@
     }
 
     // ==============================
-    // TOAST FEEDBACK
+    // TOAST
     // ==============================
     let toastTimer = null;
     function showToast(text, type = 'info') {
       const toast = document.getElementById('toast');
       const icon = document.getElementById('toastIcon');
-      document.getElementById('toastText').textContent = text.toUpperCase();
+      document.getElementById('toastText').textContent = text;
 
       const icons = {
         check: 'fa-solid fa-circle-check text-emerald-400',
         error: 'fa-solid fa-circle-xmark text-red-400',
         warning: 'fa-solid fa-triangle-exclamation text-amber-400',
-        clock: 'fa-solid fa-clock text-port-orange',
         info: 'fa-solid fa-circle-info text-sky-400'
       };
       icon.className = icons[type] || icons.info;
