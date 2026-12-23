@@ -223,12 +223,57 @@
     <!-- Status discreto de autosave -->
     <div class="flex flex-wrap items-center justify-between gap-2 px-1">
       <p class="app-helper">
-        Rótulos em leitura normal; os dados digitados vão em CAPSLOCK para o relatório.
+        Versão 2.0 • Rótulos em leitura normal; dados digitados vão em CAPSLOCK para o relatório.
       </p>
       <span id="autosaveStatus" class="text-[14px] font-semibold text-emerald-500 flex items-center gap-1.5">
         <i class="fa-solid fa-circle-check"></i> Rascunho salvo
       </span>
     </div>
+
+    <!-- IDENTIFICAÇÃO DO RELATÓRIO (NUMERAÇÃO + LOGO VERTRANS) -->
+    <section class="app-card rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3" style="border-color: var(--border-card);">
+        <div>
+          <h2 class="font-display text-xl font-bold flex items-center gap-2">
+            <i class="fa-solid fa-file-signature text-sky-500"></i>
+            Identificação do relatório
+          </h2>
+          <p class="app-helper mt-0.5">
+            Numeração automática para diferenciar cada arquivo e logotipo exibido no cabeçalho do Word.
+          </p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
+        <div>
+          <label for="reportNumber" class="app-label block mb-1.5">Numeração do relatório (Survey Report Nº):</label>
+          <input type="text" id="reportNumber" name="reportNumber" value="001/2026"
+            class="app-input caps-value font-mono-id w-full px-3.5 py-2.5 rounded-xl font-bold" />
+        </div>
+
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 app-card-alt rounded-xl p-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="bg-white rounded-lg px-2.5 py-1.5 border border-slate-300 shrink-0 flex items-center justify-center">
+              <img id="vertransLogoPreview" src="" alt="Logo Vertrans" class="h-8 w-auto object-contain" />
+            </div>
+            <div class="min-w-0">
+              <p class="text-sm font-semibold truncate">Logo do relatório</p>
+              <p id="logoSourceText" class="app-helper text-xs truncate">Padrão Vertrans integrado</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <label class="touch-btn cursor-pointer px-3.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-sm font-bold flex items-center justify-center gap-1.5 transition active:scale-95">
+              <i class="fa-solid fa-image"></i> Trocar logo
+              <input type="file" id="logoFileInput" accept="image/png,image/jpeg,image/webp" class="hidden" onchange="handleLogoUpload(event)" />
+            </label>
+            <button type="button" id="resetLogoBtn" onclick="resetVertransLogo()"
+              class="hidden touch-btn px-3 rounded-xl border border-slate-500/50 hover:bg-slate-500/20 text-sm font-bold transition active:scale-95" title="Restaurar logo padrão">
+              <i class="fa-solid fa-rotate-left"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
 
     <!-- ETAPA INICIAL: PEÇAS DESTA CARRETA -->
     <section class="app-card rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
@@ -252,7 +297,7 @@
       <div class="flex flex-col sm:flex-row gap-3">
         <div class="flex-1">
           <label for="qComponente" class="app-label block mb-1.5">Componente (Peça)</label>
-          <input type="text" id="qComponente" placeholder="Ex: Pá eólica, Torre S2, Nacelle..."
+          <input type="text" id="qComponente"
             class="app-input caps-value w-full px-3.5 py-2.5 rounded-xl font-medium" />
         </div>
         <div class="sm:self-end">
@@ -283,65 +328,64 @@
         <!-- 1. Cliente -->
         <div>
           <label for="cliente" class="app-label block mb-1.5">1. Cliente:</label>
-          <input type="text" id="cliente" name="cliente" placeholder="Ex: Casa dos Ventos"
+          <input type="text" id="cliente" name="cliente"
             class="app-input caps-value w-full px-3.5 py-2.5 rounded-xl font-medium" />
         </div>
 
         <!-- 2. Projeto -->
         <div>
           <label for="projeto" class="app-label block mb-1.5">2. Projeto:</label>
-          <input type="text" id="projeto" name="projeto" placeholder="Ex: Goldwind Brazil LDB"
+          <input type="text" id="projeto" name="projeto"
             class="app-input caps-value w-full px-3.5 py-2.5 rounded-xl font-medium" />
         </div>
 
         <!-- 3. Navio -->
         <div class="md:col-span-2">
           <label for="navio" class="app-label block mb-1.5">3. Navio:</label>
-          <input type="text" id="navio" name="navio" placeholder="Ex: Star Lygra"
+          <input type="text" id="navio" name="navio"
             class="app-input caps-value w-full px-3.5 py-2.5 rounded-xl font-medium" />
         </div>
 
-        <!-- 4. Componente (Peça) - Select quando há peças na fila, input livre quando vazia -->
+        <!-- 4. Componente (Peça) - Lista padrão + fila Etapa 0 + opção manual -->
         <div>
-          <label for="componenteInput" id="componenteLabel" class="app-label block mb-1.5">4. Componente (Peça):</label>
+          <label for="componenteSelect" id="componenteLabel" class="app-label block mb-1.5">4. Componente (Peça):</label>
           <select id="componenteSelect" onchange="handleComponenteSelect(this.value)"
-            class="hidden app-input caps-value w-full px-3.5 py-2.5 rounded-xl font-medium">
+            class="app-input caps-value w-full px-3.5 py-2.5 rounded-xl font-medium">
           </select>
-          <input type="text" id="componenteInput" placeholder="Ex: Pá eólica ou cadastre acima"
+          <input type="text" id="componenteInput"
             oninput="syncComponenteValue(this.value)"
-            class="app-input caps-value w-full px-3.5 py-2.5 rounded-xl font-medium" />
+            class="hidden app-input caps-value w-full px-3.5 py-2.5 rounded-xl font-medium mt-2" />
           <input type="hidden" id="componente" name="componente" />
         </div>
 
         <!-- 5. ID (IBM Plex Mono) -->
         <div>
           <label for="idEquipamento" class="app-label block mb-1.5">5. ID:</label>
-          <input type="text" id="idEquipamento" name="idEquipamento" placeholder="Ex: EQP-0042"
+          <input type="text" id="idEquipamento" name="idEquipamento"
             class="app-input caps-value font-mono-id w-full px-3.5 py-2.5 rounded-xl font-semibold" />
         </div>
 
         <!-- 6. Operador -->
         <div>
           <label for="operador" class="app-label block mb-1.5">6. Operador:</label>
-          <input type="text" id="operador" name="operador" placeholder="Ex: João Silva"
+          <input type="text" id="operador" name="operador"
             class="app-input caps-value w-full px-3.5 py-2.5 rounded-xl font-medium" />
         </div>
 
         <!-- 7. Operação (pré-preenchido com EXPEDIÇÃO) -->
         <div>
           <label for="operacao" class="app-label block mb-1.5">7. Operação:</label>
-          <input type="text" id="operacao" name="operacao" value="EXPEDIÇÃO" placeholder="Expedição"
+          <input type="text" id="operacao" name="operacao" value="EXPEDIÇÃO"
             class="app-input caps-value w-full px-3.5 py-2.5 rounded-xl font-medium" />
         </div>
 
         <!-- 8. Transportadora -->
         <div>
           <label for="transportadora" class="app-label block mb-1.5">8. Transportadora:</label>
-          <input type="text" id="transportadora" name="transportadora" placeholder="Ex: Transnordeste"
+          <input type="text" id="transportadora" name="transportadora"
             class="app-input caps-value w-full px-3.5 py-2.5 rounded-xl font-medium" />
         </div>
-
-        <!-- 9. Data Expedição -->
+        <!-- 9. Data Expedição (máscara estrita dd/mm/aaaa - máx. 8 dígitos) -->
         <div>
           <div class="flex items-center justify-between mb-1.5">
             <label for="dataExpedicao" class="app-label">9. Data Expedição:</label>
@@ -350,14 +394,15 @@
               Usar hoje
             </button>
           </div>
-          <input type="date" id="dataExpedicao" name="dataExpedicao"
+          <input type="text" id="dataExpedicao" name="dataExpedicao"
+            inputmode="numeric" maxlength="10" autocomplete="off"
             class="app-input font-mono-id w-full px-3.5 py-2.5 rounded-xl font-medium" />
         </div>
 
         <!-- 10. Placa -->
         <div class="md:col-span-2 md:max-w-[calc(50%-0.5rem)]">
           <label for="placa" class="app-label block mb-1.5">10. Placa:</label>
-          <input type="text" id="placa" name="placa" placeholder="Ex: ABC1D23" maxlength="10"
+          <input type="text" id="placa" name="placa" maxlength="10"
             class="app-input caps-value font-mono-id w-full px-3.5 py-2.5 rounded-xl font-semibold" />
         </div>
 
@@ -368,12 +413,12 @@
             <button type="button" id="btnNormal" onclick="setCondition('NORMAL')"
               class="touch-btn px-4 rounded-xl border-2 flex items-center justify-center gap-2.5 text-base font-bold transition active:scale-95">
               <i class="fa-solid fa-circle-check text-lg"></i>
-              <span>Normal (5 fotos)</span>
+              <span>Sem avaria</span>
             </button>
             <button type="button" id="btnAvaria" onclick="setCondition('COM AVARIA')"
               class="touch-btn px-4 rounded-xl border-2 flex items-center justify-center gap-2.5 text-base font-bold transition active:scale-95">
               <i class="fa-solid fa-triangle-exclamation text-lg"></i>
-              <span>Com avaria (10 fotos)</span>
+              <span>Com avaria</span>
             </button>
           </div>
           <div id="avariaDescWrapper" class="hidden pt-1">
@@ -381,7 +426,6 @@
               Descrição da avaria:
             </label>
             <textarea id="avariasDescricao" name="avariasDescricao" rows="3"
-              placeholder="Descreva o local, tipo e tamanho da avaria encontrada..."
               class="app-input caps-value w-full px-3.5 py-2.5 rounded-xl font-medium resize-y"></textarea>
           </div>
         </div>
@@ -390,13 +434,12 @@
         <div class="md:col-span-2 pt-3 border-t" style="border-color: var(--border-card);">
           <label for="observacao" class="app-label block mb-1.5">12. Observação:</label>
           <textarea id="observacao" name="observacao" rows="3"
-            placeholder="Lacres, amarração, horários adicionais ou outras observações..."
             class="app-input caps-value w-full px-3.5 py-2.5 rounded-xl font-medium resize-y"></textarea>
         </div>
       </div>
     </section>
 
-    <!-- 2. REGISTRO FOTOGRÁFICO (5 OU 10 FOTOS) -->
+    <!-- 2. REGISTRO FOTOGRÁFICO (SEM LIMITE E SEM QUADRADOS EM BRANCO) -->
     <section class="app-card rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-3 border-b pb-3" style="border-color: var(--border-card);">
         <div>
@@ -405,26 +448,32 @@
             Registro fotográfico
           </h2>
           <p class="app-helper mt-0.5">
-            Adicione fotos pela câmera ou galeria, ou envie várias de uma vez.
+            Adicione quantas fotos precisar. Os quadros aparecem apenas conforme as fotos são inseridas.
           </p>
         </div>
         <span id="photoCounterBadge" class="font-mono-id px-3 py-1.5 rounded-full text-sm font-bold app-card-alt">
-          0 / 5 fotos
+          Nenhuma foto anexada
         </span>
       </div>
 
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 app-card-alt rounded-xl p-3.5">
-        <span class="app-helper">
+        <span id="emptyPhotosMessage" class="app-helper">
           <i class="fa-solid fa-images text-sky-500 mr-1.5"></i>
-          Toque em um quadro para fotografar ou selecione várias imagens da galeria.
+          Nenhuma foto adicionada.
         </span>
-        <label class="touch-btn cursor-pointer px-4 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-base font-bold flex items-center justify-center gap-2 shrink-0 transition active:scale-95">
-          <i class="fa-solid fa-upload"></i> Adicionar da galeria
-          <input type="file" id="batchPhotoInput" accept="image/*" multiple class="hidden" onchange="handleBatchPhotos(event)" />
-        </label>
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0">
+          <label class="touch-btn cursor-pointer px-4 rounded-xl bg-slate-700 hover:bg-slate-600 text-white text-base font-bold flex items-center justify-center gap-2 transition active:scale-95">
+            <i class="fa-solid fa-camera"></i> Tirar foto
+            <input type="file" id="cameraPhotoInput" accept="image/*" capture="environment" class="hidden" onchange="handleAddPhotos(event)" />
+          </label>
+          <label class="touch-btn cursor-pointer px-4 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-base font-bold flex items-center justify-center gap-2 transition active:scale-95">
+            <i class="fa-solid fa-upload"></i> Adicionar da galeria
+            <input type="file" id="batchPhotoInput" accept="image/*" multiple class="hidden" onchange="handleAddPhotos(event)" />
+          </label>
+        </div>
       </div>
 
-      <div id="photosGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3"></div>
+      <div id="photosGrid" class="hidden grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3"></div>
     </section>
 
     <!-- BOTÕES DE LIMPAR BEM SEPARADOS (LADOS OPOSTOS + CONFIRMAÇÃO) -->
@@ -513,22 +562,11 @@
   </div>
 
   <script>
-    const DRAFT_KEY = 'PORTO_CARRETAS_RASCUNHO_V3';
-    const HISTORY_KEY = 'PORTO_CARRETAS_HISTORICO_V3';
-    const THEME_KEY = 'PORTO_CARRETAS_TEMA_V3';
-
-    const DEFAULT_PHOTO_CAPTIONS = [
-      'Frontal / Geral',
-      'Lateral esquerda',
-      'Lateral direita',
-      'Traseira / Placa',
-      'Amarração / ID',
-      'Detalhe avaria 01',
-      'Detalhe avaria 02',
-      'Detalhe avaria 03',
-      'Close da avaria',
-      'Vista adicional'
-    ];
+    const DRAFT_KEY = 'PORTO_CARRETAS_RASCUNHO_V4';
+    const HISTORY_KEY = 'PORTO_CARRETAS_HISTORICO_V4';
+    const THEME_KEY = 'PORTO_CARRETAS_TEMA_V4';
+    const REPORT_SEQ_KEY = 'PORTO_CARRETAS_REPORT_SEQ_V4';
+    const CUSTOM_LOGO_KEY = 'PORTO_CARRETAS_VERTRANS_LOGO_V4';
 
     const FORM_FIELDS = [
       'cliente', 'projeto', 'navio', 'componente', 'idEquipamento',
@@ -536,12 +574,29 @@
       'placa', 'avariasDescricao', 'observacao'
     ];
 
+    const STANDARD_COMPONENTS = [
+      'BLADE',
+      'TOWER SECTION S1',
+      'TOWER SECTION S2',
+      'TOWER SECTION S3',
+      'TOWER SECTION S4',
+      'TOWER SECTION S5',
+      'NACELLE',
+      'HUB',
+      'DRIVETRAIN',
+      'SPINNER',
+      'ENTRANCE DOOR',
+      'WTG ERECTION PARTS',
+      'BOX / ACCESSORY',
+      'TRANSFORMER'
+    ];
+
     let state = {
       id: null,
+      reportNumber: '001/2026',
       piecesQueue: [], // array de strings em CAPSLOCK
       condition: 'NORMAL', // 'NORMAL' | 'COM AVARIA'
-      photos: new Array(10).fill(null),
-      photoCaptions: [...DEFAULT_PHOTO_CAPTIONS]
+      photos: [] // array dinâmico sem limite: { dataUrl, caption }
     };
 
     let confirmCallback = null;
@@ -549,6 +604,7 @@
 
     document.addEventListener('DOMContentLoaded', () => {
       loadTheme();
+      initLogoPreview();
       bindInputListeners();
       loadDraft();
       renderPiecesQueue();
@@ -556,6 +612,120 @@
       renderPhotosGrid();
       updateHistoryBadge();
     });
+
+    // ==============================
+    // LOGO VERTRANS (PADRÃO VETORIAL/PNG OU UPLOAD)
+    // ==============================
+    function generateDefaultVertransLogoDataUrl() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 480;
+      canvas.height = 120;
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Asa esquerda do "V" (verde-água)
+      ctx.beginPath();
+      ctx.moveTo(16, 20);
+      ctx.lineTo(50, 20);
+      ctx.lineTo(74, 88);
+      ctx.quadraticCurveTo(64, 108, 46, 100);
+      ctx.lineTo(16, 20);
+      ctx.closePath();
+      ctx.fillStyle = '#5e8c87';
+      ctx.fill();
+
+      // Asa direita do "V" (verde-limão / amarelo)
+      const grad = ctx.createLinearGradient(58, 96, 118, 16);
+      grad.addColorStop(0, '#7ea86f');
+      grad.addColorStop(0.55, '#d4e157');
+      grad.addColorStop(1, '#dce775');
+      ctx.beginPath();
+      ctx.moveTo(64, 88);
+      ctx.lineTo(88, 20);
+      ctx.lineTo(120, 20);
+      ctx.lineTo(84, 96);
+      ctx.quadraticCurveTo(74, 110, 64, 88);
+      ctx.closePath();
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      // Texto "vertrans"
+      ctx.fillStyle = '#5f8772';
+      ctx.font = '600 68px "IBM Plex Sans", Arial, sans-serif';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('vertrans', 138, 66);
+
+      return canvas.toDataURL('image/png');
+    }
+
+    function getActiveLogoDataUrl() {
+      return localStorage.getItem(CUSTOM_LOGO_KEY) || generateDefaultVertransLogoDataUrl();
+    }
+
+    function initLogoPreview() {
+      const custom = localStorage.getItem(CUSTOM_LOGO_KEY);
+      document.getElementById('vertransLogoPreview').src = custom || generateDefaultVertransLogoDataUrl();
+      const sourceText = document.getElementById('logoSourceText');
+      const resetBtn = document.getElementById('resetLogoBtn');
+      if (custom) {
+        sourceText.textContent = 'Logo personalizada carregada';
+        resetBtn.classList.remove('hidden');
+      } else {
+        sourceText.textContent = 'Padrão Vertrans integrado';
+        resetBtn.classList.add('hidden');
+      }
+    }
+
+    async function handleLogoUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      try {
+        const dataUrl = await compressImage(file, 600, 0.9);
+        localStorage.setItem(CUSTOM_LOGO_KEY, dataUrl);
+        initLogoPreview();
+        showToast('Logo atualizada para o relatório.', 'check');
+      } catch (_) {
+        showToast('Erro ao carregar a logo.', 'error');
+      }
+      event.target.value = '';
+    }
+
+    function resetVertransLogo() {
+      localStorage.removeItem(CUSTOM_LOGO_KEY);
+      initLogoPreview();
+      showToast('Logo padrão Vertrans restaurada.', 'info');
+    }
+
+    // ==============================
+    // NUMERAÇÃO AUTOMÁTICA DO RELATÓRIO
+    // ==============================
+    function formatReportNumber(seq, year) {
+      return `${String(seq).padStart(3, '0')}/${year}`;
+    }
+
+    function getStoredNextReportNumber() {
+      const year = new Date().getFullYear();
+      const raw = localStorage.getItem(REPORT_SEQ_KEY);
+      const seq = raw ? Math.max(1, parseInt(raw, 10) || 1) : 1;
+      return formatReportNumber(seq, year);
+    }
+
+    function incrementReportNumberAfterExport(usedNumber) {
+      const year = new Date().getFullYear();
+      const match = String(usedNumber || '').match(/^(\d+)\s*\/\s*(\d{4})$/);
+      let nextSeq = 2;
+      if (match) {
+        nextSeq = parseInt(match[1], 10) + 1;
+      } else {
+        const current = parseInt(localStorage.getItem(REPORT_SEQ_KEY) || '1', 10) || 1;
+        nextSeq = current + 1;
+      }
+      localStorage.setItem(REPORT_SEQ_KEY, String(nextSeq));
+      const nextStr = formatReportNumber(nextSeq, match ? match[2] : year);
+      state.reportNumber = nextStr;
+      document.getElementById('reportNumber').value = nextStr;
+      scheduleAutosave();
+    }
 
     // ==============================
     // TEMA CLARO / ESCURO
@@ -591,6 +761,13 @@
     // EVENTOS DOS CAMPOS
     // ==============================
     function bindInputListeners() {
+      const reportNumEl = document.getElementById('reportNumber');
+      reportNumEl.addEventListener('input', () => {
+        forceUppercase(reportNumEl);
+        state.reportNumber = reportNumEl.value.trim().toUpperCase();
+        scheduleAutosave();
+      });
+
       const qComp = document.getElementById('qComponente');
       qComp.addEventListener('input', () => forceUppercase(qComp));
       qComp.addEventListener('keydown', e => {
@@ -604,7 +781,11 @@
         const el = document.getElementById(id);
         if (!el || el.type === 'hidden') return;
         el.addEventListener('input', () => {
-          if (el.type === 'text' || el.tagName === 'TEXTAREA') forceUppercase(el);
+          if (id === 'dataExpedicao') {
+            el.value = formatDateMask(el.value);
+          } else if (el.type === 'text' || el.tagName === 'TEXTAREA') {
+            forceUppercase(el);
+          }
           scheduleAutosave();
         });
         el.addEventListener('change', scheduleAutosave);
@@ -627,7 +808,14 @@
     function getTodayDateString() {
       const now = new Date();
       const pad = n => String(n).padStart(2, '0');
-      return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+      return `${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()}`;
+    }
+
+    function formatDateMask(value) {
+      const digits = String(value || '').replace(/\D/g, '').slice(0, 8);
+      if (digits.length <= 2) return digits;
+      if (digits.length <= 4) return `${digits.slice(0, 2)}/${digits.slice(2)}`;
+      return `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`;
     }
 
     function setToday(fieldId) {
@@ -637,108 +825,123 @@
     }
 
     // ==============================
-    // ETAPA INICIAL: PEÇAS DESTA CARRETA
+    // FILA DE PEÇAS E LISTA PADRÃO DE COMPONENTE (PEÇA)
     // ==============================
     function addPieceToQueue() {
       const input = document.getElementById('qComponente');
-      const value = input.value.trim().toUpperCase();
-      if (!value) {
-        showToast('Digite o nome da peça antes de adicionar.', 'warning');
-        input.focus();
-        return;
+      const val = (input.value || '').trim().toUpperCase();
+      if (!val) return;
+      if (!state.piecesQueue.includes(val)) {
+        state.piecesQueue.push(val);
       }
-      state.piecesQueue.push(value);
       input.value = '';
-      if (!document.getElementById('componente').value) {
-        document.getElementById('componente').value = value;
-      }
       renderPiecesQueue();
       scheduleAutosave();
-      showToast(`Peça adicionada: ${value}`, 'check');
+      showToast(`Peça "${val}" adicionada.`, 'check');
     }
 
     function removePieceFromQueue(index) {
-      const removed = state.piecesQueue[index];
       state.piecesQueue.splice(index, 1);
-      if (document.getElementById('componente').value === removed) {
-        document.getElementById('componente').value = state.piecesQueue[0] || '';
-      }
       renderPiecesQueue();
-      scheduleAutosave();
-      showToast('Peça removida.', 'info');
-    }
-
-    function handleComponenteSelect(value) {
-      document.getElementById('componente').value = (value || '').toUpperCase();
-      scheduleAutosave();
-    }
-
-    function syncComponenteValue(value) {
-      document.getElementById('componente').value = (value || '').toUpperCase();
       scheduleAutosave();
     }
 
     function renderPiecesQueue() {
       const listEl = document.getElementById('piecesQueueList');
-      const badge = document.getElementById('piecesCounterBadge');
-      const select = document.getElementById('componenteSelect');
-      const input = document.getElementById('componenteInput');
-      const hidden = document.getElementById('componente');
-      const label = document.getElementById('componenteLabel');
+      const badgeEl = document.getElementById('piecesCounterBadge');
 
-      const total = state.piecesQueue.length;
-
-      if (total === 0) {
-        badge.classList.add('hidden');
+      if (!state.piecesQueue.length) {
         listEl.classList.add('hidden');
         listEl.classList.remove('flex');
         listEl.innerHTML = '';
-
-        select.classList.add('hidden');
-        input.classList.remove('hidden');
-        input.value = (hidden.value || '').toUpperCase();
-        label.setAttribute('for', 'componenteInput');
-        return;
+        badgeEl.classList.add('hidden');
+      } else {
+        badgeEl.classList.remove('hidden');
+        badgeEl.textContent = state.piecesQueue.length === 1 ? '1 peça' : `${state.piecesQueue.length} peças`;
+        listEl.classList.remove('hidden');
+        listEl.classList.add('flex');
+        listEl.innerHTML = state.piecesQueue.map((piece, idx) => `
+          <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-sm font-semibold app-card-alt border border-sky-500/40">
+            <span>${piece}</span>
+            <button type="button" onclick="removePieceFromQueue(${idx})" class="text-red-500 hover:text-red-400" title="Remover peça">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </span>
+        `).join('');
       }
 
-      badge.classList.remove('hidden');
-      badge.textContent = total === 1 ? '1 peça' : `${total} peças`;
+      renderComponenteOptions();
+    }
 
-      listEl.classList.remove('hidden');
-      listEl.classList.add('flex');
-      listEl.innerHTML = state.piecesQueue.map((piece, idx) => `
-        <span class="app-card-alt inline-flex items-center gap-2 pl-3 pr-1.5 py-1.5 rounded-full text-sm font-semibold">
-          <span class="caps-value">${piece}</span>
-          <button type="button" onclick="removePieceFromQueue(${idx})"
-            class="w-7 h-7 rounded-full hover:bg-red-500 hover:text-white flex items-center justify-center transition"
-            title="Remover peça">
-            <i class="fa-solid fa-xmark text-sm"></i>
-          </button>
-        </span>
-      `).join('');
+    function renderComponenteOptions() {
+      const select = document.getElementById('componenteSelect');
+      const input = document.getElementById('componenteInput');
+      const hidden = document.getElementById('componente');
+      if (!select || !input || !hidden) return;
 
-      input.classList.add('hidden');
-      select.classList.remove('hidden');
-      label.setAttribute('for', 'componenteSelect');
+      const currentVal = (hidden.value || '').trim().toUpperCase();
+      const optionsHtml = ['<option value="">SELECIONE...</option>'];
 
-      const currentVal = (hidden.value || '').toUpperCase();
-      select.innerHTML = `<option value="">Selecione o componente...</option>` +
-        state.piecesQueue.map(piece => `
-          <option value="${piece.replace(/"/g, '&quot;')}" ${piece === currentVal ? 'selected' : ''}>${piece}</option>
-        `).join('');
+      if (state.piecesQueue.length > 0) {
+        optionsHtml.push('<optgroup label="PEÇAS DESTA CARRETA">');
+        state.piecesQueue.forEach(p => {
+          const safe = p.replace(/"/g, '&quot;');
+          optionsHtml.push(`<option value="${safe}">${safe}</option>`);
+        });
+        optionsHtml.push('</optgroup>');
+      }
+
+      optionsHtml.push('<optgroup label="LISTA PADRÃO">');
+      STANDARD_COMPONENTS.forEach(p => {
+        if (!state.piecesQueue.includes(p)) {
+          optionsHtml.push(`<option value="${p}">${p}</option>`);
+        }
+      });
+      optionsHtml.push('</optgroup>');
+      optionsHtml.push('<option value="__OUTRO__">OUTRO (DIGITAR MANUALMENTE)</option>');
+
+      select.innerHTML = optionsHtml.join('');
+
+      const allKnown = [...state.piecesQueue, ...STANDARD_COMPONENTS];
+      if (!currentVal) {
+        select.value = '';
+        input.classList.add('hidden');
+      } else if (allKnown.includes(currentVal)) {
+        select.value = currentVal;
+        input.classList.add('hidden');
+      } else {
+        select.value = '__OUTRO__';
+        input.value = currentVal;
+        input.classList.remove('hidden');
+      }
+    }
+
+    function handleComponenteSelect(value) {
+      const input = document.getElementById('componenteInput');
+      const hidden = document.getElementById('componente');
+      if (value === '__OUTRO__') {
+        input.classList.remove('hidden');
+        input.focus();
+        hidden.value = (input.value || '').trim().toUpperCase();
+      } else {
+        input.classList.add('hidden');
+        input.value = '';
+        hidden.value = (value || '').trim().toUpperCase();
+      }
+      scheduleAutosave();
+    }
+
+    function syncComponenteValue(value) {
+      document.getElementById('componente').value = (value || '').trim().toUpperCase();
+      scheduleAutosave();
     }
 
     // ==============================
-    // AVARIAS E FOTOS (5 OU 10)
+    // AVARIAS E FOTOS (SEM LIMITE, SEM QUADRADOS EM BRANCO)
     // ==============================
-    function getMaxPhotos() {
-      return state.condition === 'COM AVARIA' ? 10 : 5;
-    }
-
     function setCondition(cond) {
       state.condition = cond;
       updateConditionUI();
-      renderPhotosGrid();
       scheduleAutosave();
     }
 
@@ -748,81 +951,75 @@
       const descWrap = document.getElementById('avariaDescWrapper');
 
       if (state.condition === 'NORMAL') {
-        btnNormal.className = 'touch-btn px-4 rounded-xl border-2 border-[#1d8a68] bg-[#1d8a68]/15 text-[#1d8a68] dark:text-emerald-400 flex items-center justify-center gap-2.5 text-base font-bold transition active:scale-95';
-        btnAvaria.className = 'touch-btn px-4 rounded-xl border-2 app-card-alt flex items-center justify-center gap-2.5 text-base font-bold opacity-80 hover:opacity-100 transition active:scale-95';
+        btnNormal.className = 'touch-btn px-4 rounded-xl border-2 border-[#1d8a68] bg-[#1d8a68] text-white shadow-md flex items-center justify-center gap-2.5 text-base font-bold transition active:scale-95';
+        btnAvaria.className = 'touch-btn px-4 rounded-xl border-2 app-card-alt flex items-center justify-center gap-2.5 text-base font-bold opacity-75 hover:opacity-100 transition active:scale-95';
         descWrap.classList.add('hidden');
       } else {
-        btnAvaria.className = 'touch-btn px-4 rounded-xl border-2 border-[#f59e0b] bg-[#f59e0b]/15 text-amber-600 dark:text-amber-400 flex items-center justify-center gap-2.5 text-base font-bold transition active:scale-95';
-        btnNormal.className = 'touch-btn px-4 rounded-xl border-2 app-card-alt flex items-center justify-center gap-2.5 text-base font-bold opacity-80 hover:opacity-100 transition active:scale-95';
+        btnAvaria.className = 'touch-btn px-4 rounded-xl border-2 border-[#dc2626] bg-[#dc2626] text-white shadow-md flex items-center justify-center gap-2.5 text-base font-bold transition active:scale-95';
+        btnNormal.className = 'touch-btn px-4 rounded-xl border-2 app-card-alt flex items-center justify-center gap-2.5 text-base font-bold opacity-75 hover:opacity-100 transition active:scale-95';
         descWrap.classList.remove('hidden');
       }
     }
 
-    function updatePhotoCaption(index, value) {
-      state.photoCaptions[index] = value;
-      scheduleAutosave();
+    function updatePhotoCaption(index, el) {
+      forceUppercase(el);
+      if (state.photos[index]) {
+        state.photos[index].caption = el.value.toUpperCase();
+        scheduleAutosave();
+      }
     }
 
     function renderPhotosGrid() {
       const grid = document.getElementById('photosGrid');
-      const max = getMaxPhotos();
-      let filledCount = 0;
-      let html = '';
+      const emptyMsg = document.getElementById('emptyPhotosMessage');
+      const badge = document.getElementById('photoCounterBadge');
+      const total = state.photos.length;
 
-      for (let i = 0; i < max; i++) {
-        const photoData = state.photos[i];
-        const num = String(i + 1).padStart(2, '0');
-        const caption = state.photoCaptions[i] || DEFAULT_PHOTO_CAPTIONS[i] || `Foto ${num}`;
-        if (photoData) filledCount++;
-
-        if (photoData) {
-          html += `
-            <div class="photo-slot rounded-xl overflow-hidden border-2 border-sky-500/60 flex flex-col" style="background-color: var(--bg-card-alt);">
-              <div class="relative aspect-square bg-slate-900">
-                <img src="${photoData}" alt="Foto ${num}" onclick="openLightbox(${i})"
-                  class="w-full h-full object-cover cursor-pointer" />
-                <span class="font-mono-id absolute top-1.5 left-1.5 px-2 py-0.5 rounded bg-slate-950/85 text-white text-xs font-semibold">
-                  ${num}
-                </span>
-                <div class="absolute bottom-1.5 inset-x-1.5 flex items-center gap-1">
-                  <label class="cursor-pointer flex-1 h-9 rounded-lg bg-slate-950/85 hover:bg-sky-600 text-white text-xs font-bold flex items-center justify-center transition" title="Trocar foto">
-                    <i class="fa-solid fa-rotate"></i>
-                    <input type="file" accept="image/*" class="hidden" onchange="handleSinglePhoto(event, ${i})" />
-                  </label>
-                  <button type="button" onclick="openLightbox(${i})"
-                    class="flex-1 h-9 rounded-lg bg-slate-950/85 hover:bg-sky-600 text-white text-xs font-bold flex items-center justify-center transition" title="Ampliar foto">
-                    <i class="fa-solid fa-expand"></i>
-                  </button>
-                  <button type="button" onclick="removePhoto(${i})"
-                    class="flex-1 h-9 rounded-lg bg-red-600/90 hover:bg-red-500 text-white text-xs font-bold flex items-center justify-center transition" title="Remover foto">
-                    <i class="fa-solid fa-trash"></i>
-                  </button>
-                </div>
-              </div>
-              <div class="p-1.5">
-                <input type="text" value="${caption.replace(/"/g, '&quot;')}"
-                  oninput="updatePhotoCaption(${i}, this.value)"
-                  placeholder="Legenda da foto"
-                  class="app-input w-full px-2 py-1.5 rounded-lg text-[14px] text-center" style="min-height: 36px;" />
-              </div>
-            </div>
-          `;
-        } else {
-          html += `
-            <div class="photo-slot rounded-xl border-2 border-dashed flex flex-col justify-between overflow-hidden" style="border-color: var(--border-input); background-color: var(--bg-card-alt);">
-              <label class="cursor-pointer aspect-square flex flex-col items-center justify-center gap-1.5 p-2 text-center hover:opacity-80 transition">
-                <i class="fa-solid fa-camera text-xl text-sky-500"></i>
-                <span class="font-display text-base font-bold">Foto ${num}</span>
-                <span class="app-helper text-xs leading-tight">${caption}</span>
-                <input type="file" accept="image/*" class="hidden" onchange="handleSinglePhoto(event, ${i})" />
-              </label>
-            </div>
-          `;
-        }
+      if (total === 0) {
+        grid.classList.add('hidden');
+        grid.innerHTML = '';
+        badge.className = 'font-mono-id px-3 py-1.5 rounded-full text-sm font-bold app-card-alt border border-slate-500/40';
+        badge.textContent = 'Nenhuma foto anexada';
+        emptyMsg.innerHTML = '<i class="fa-solid fa-images text-sky-500 mr-1.5"></i> Nenhuma foto anexada.';
+        return;
       }
 
-      grid.innerHTML = html;
-      document.getElementById('photoCounterBadge').textContent = `${filledCount} / ${max} fotos`;
+      emptyMsg.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-500 mr-1.5"></i> <strong>${total === 1 ? '1 foto anexada' : `${total} fotos anexadas`}</strong> — toque para ampliar ou edite a legenda abaixo.`;
+      badge.className = 'font-mono-id px-3.5 py-1.5 rounded-full text-sm font-bold bg-[#1d8a68] text-white border border-emerald-400/50 shadow-sm';
+      badge.textContent = total === 1 ? '1 foto anexada' : `${total} fotos anexadas`;
+      grid.classList.remove('hidden');
+
+      grid.innerHTML = state.photos.map((photo, i) => {
+        const num = String(i + 1).padStart(2, '0');
+        const cap = (photo.caption || '').replace(/"/g, '&quot;');
+        return `
+          <div class="photo-slot rounded-xl overflow-hidden border-2 border-[#1d8a68]/70 shadow-sm flex flex-col" style="background-color: var(--bg-card-alt);">
+            <div class="relative aspect-[4/3] bg-slate-900">
+              <img src="${photo.dataUrl}" alt="Foto ${num}" onclick="openLightbox(${i})"
+                class="w-full h-full object-cover cursor-pointer" />
+              <span class="font-mono-id absolute top-1.5 left-1.5 px-2 py-0.5 rounded bg-slate-950/90 text-white text-xs font-semibold border border-white/20">
+                FOTO ${num}
+              </span>
+              <div class="absolute bottom-1.5 inset-x-1.5 flex items-center gap-1">
+                <button type="button" onclick="openLightbox(${i})"
+                  class="flex-1 h-9 rounded-lg bg-slate-950/85 hover:bg-sky-600 text-white text-xs font-bold flex items-center justify-center transition" title="Ampliar foto">
+                  <i class="fa-solid fa-expand"></i>
+                </button>
+                <button type="button" onclick="removePhoto(${i})"
+                  class="flex-1 h-9 rounded-lg bg-red-600/90 hover:bg-red-500 text-white text-xs font-bold flex items-center justify-center transition" title="Remover foto">
+                  <i class="fa-solid fa-trash"></i>
+                </button>
+              </div>
+            </div>
+            <div class="p-2">
+              <input type="text" value="${cap}"
+                oninput="updatePhotoCaption(${i}, this)"
+                aria-label="Legenda da foto ${num}"
+                class="app-input caps-value w-full px-2.5 py-1.5 rounded-lg text-[14px] text-center" style="min-height: 40px;" />
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
     function compressImage(file, maxWidth = 1024, quality = 0.78) {
@@ -859,47 +1056,43 @@
         renderPhotosGrid();
         scheduleAutosave();
         showToast(`Foto ${String(index + 1).padStart(2, '0')} adicionada.`, 'check');
-      } catch (_) {
-        showToast('Erro ao processar a foto.', 'error');
-      }
-      event.target.value = '';
-    }
-
-    async function handleBatchPhotos(event) {
+    async function handleAddPhotos(event) {
       const files = Array.from(event.target.files || []);
       if (!files.length) return;
-      const max = getMaxPhotos();
       let added = 0;
 
       for (const file of files) {
-        const emptyIdx = state.photos.findIndex((p, idx) => idx < max && !p);
-        if (emptyIdx === -1) break;
         try {
-          state.photos[emptyIdx] = await compressImage(file);
+          const dataUrl = await compressImage(file);
+          state.photos.push({ dataUrl, caption: '' });
           added++;
         } catch (_) {}
       }
 
       renderPhotosGrid();
       scheduleAutosave();
-      showToast(added > 0 ? `${added} foto(s) adicionada(s).` : `Limite de ${max} fotos atingido.`, added > 0 ? 'check' : 'warning');
+      if (added > 0) {
+        showToast(added === 1 ? '1 foto adicionada.' : `${added} fotos adicionadas.`, 'check');
+      } else {
+        showToast('Erro ao processar imagem.', 'error');
+      }
       event.target.value = '';
     }
 
     function removePhoto(index) {
-      state.photos[index] = null;
+      state.photos.splice(index, 1);
       renderPhotosGrid();
       scheduleAutosave();
-      showToast(`Foto ${String(index + 1).padStart(2, '0')} removida.`, 'info');
+      showToast('Foto removida.', 'info');
     }
 
     function openLightbox(index) {
-      const dataUrl = state.photos[index];
-      if (!dataUrl) return;
+      const photo = state.photos[index];
+      if (!photo || !photo.dataUrl) return;
       const num = String(index + 1).padStart(2, '0');
-      const cap = state.photoCaptions[index] || `Foto ${num}`;
-      document.getElementById('lightboxTitle').textContent = `Foto ${num} • ${cap}`;
-      document.getElementById('lightboxImg').src = dataUrl;
+      const cap = photo.caption ? ` • ${photo.caption}` : '';
+      document.getElementById('lightboxTitle').textContent = `Foto ${num}${cap}`;
+      document.getElementById('lightboxImg').src = photo.dataUrl;
       document.getElementById('lightboxModal').classList.remove('hidden');
     }
 
@@ -918,40 +1111,87 @@
         fields[id] = el ? el.value.trim().toUpperCase() : '';
       });
       if (!fields.operacao) fields.operacao = 'EXPEDIÇÃO';
+      const reportNumber = (document.getElementById('reportNumber').value || getStoredNextReportNumber()).trim().toUpperCase();
       return {
         id: state.id || `SAIDA_${Date.now()}`,
+        reportNumber,
         updatedAt: new Date().toISOString(),
         piecesQueue: state.piecesQueue.map(p => p.toUpperCase()),
         condition: state.condition,
         fields,
-        photos: state.photos.slice(0, 10),
-        photoCaptions: state.photoCaptions.slice(0, 10)
+        photos: state.photos.map(p => ({ dataUrl: p.dataUrl, caption: (p.caption || '').trim().toUpperCase() }))
       };
     }
 
     function applyFormData(record) {
       state.id = record.id || null;
+      state.reportNumber = (record.reportNumber || getStoredNextReportNumber()).toUpperCase();
+      document.getElementById('reportNumber').value = state.reportNumber;
+
       state.piecesQueue = Array.isArray(record.piecesQueue) ? record.piecesQueue.map(p => p.toUpperCase()) : [];
       state.condition = record.condition === 'COM AVARIA' ? 'COM AVARIA' : 'NORMAL';
-      state.photos = new Array(10).fill(null);
+
       if (Array.isArray(record.photos)) {
-        record.photos.slice(0, 10).forEach((p, idx) => { state.photos[idx] = p || null; });
+        state.photos = record.photos
+          .filter(Boolean)
+          .map(p => typeof p === 'string'
+            ? { dataUrl: p, caption: '' }
+            : { dataUrl: p.dataUrl, caption: (p.caption || '').toUpperCase() });
+      } else {
+        state.photos = [];
       }
-      state.photoCaptions = [...DEFAULT_PHOTO_CAPTIONS];
-      if (Array.isArray(record.photoCaptions)) {
-        record.photoCaptions.slice(0, 10).forEach((c, idx) => {
-          if (c) state.photoCaptions[idx] = c;
-        });
-      }
+
       FORM_FIELDS.forEach(id => {
         const el = document.getElementById(id);
         if (!el) return;
-        const val = (record.fields?.[id] || '').toUpperCase();
+        let val = (record.fields?.[id] || '').toUpperCase();
+        if (id === 'dataExpedicao' && /^\d{4}-\d{2}-\d{2}$/.test(val)) {
+          const p = val.split('-');
+          val = `${p[2]}/${p[1]}/${p[0]}`;
+        } else if (id === 'dataExpedicao') {
+          val = formatDateMask(val);
+        }
         el.value = (id === 'operacao' && !val) ? 'EXPEDIÇÃO' : val;
       });
       renderPiecesQueue();
-      updateConditionUI();
-      renderPhotosGrid();
+    function parseDateParts(dateStr) {
+      if (!dateStr) return null;
+      const clean = String(dateStr).trim();
+      if (/^\d{2}\/\d{2}\/\d{4}$/.test(clean)) {
+        const [dd, mm, yyyy] = clean.split('/');
+        return { dd, mm, yyyy };
+      }
+      if (/^\d{4}-\d{2}-\d{2}$/.test(clean)) {
+        const [yyyy, mm, dd] = clean.split('-');
+        return { dd, mm, yyyy };
+      }
+      return null;
+    }
+
+    function formatDateBR(dateStr) {
+      if (!dateStr) return '-';
+      const p = parseDateParts(dateStr);
+      return p ? `${p.dd}/${p.mm}/${p.yyyy}` : dateStr.toUpperCase();
+    }
+
+    function formatDateDots(dateStr) {
+      if (!dateStr) return '-';
+      const p = parseDateParts(dateStr);
+      return p ? `${p.dd}.${p.mm}.${p.yyyy}` : dateStr.toUpperCase();
+    }
+
+    function formatDateExtensoPT(dateStr) {
+      if (!dateStr) return '-';
+      const months = ['JANEIRO','FEVEREIRO','MARÇO','ABRIL','MAIO','JUNHO','JULHO','AGOSTO','SETEMBRO','OUTUBRO','NOVEMBRO','DEZEMBRO'];
+      const p = parseDateParts(dateStr);
+      if (!p) return dateStr.toUpperCase();
+      const monthName = months[parseInt(p.mm, 10) - 1] || p.mm;
+      return `${p.dd} DE ${monthName} DE ${p.yyyy}`;
+    }
+
+    function formatDateFile(dateStr) {
+      const p = parseDateParts(dateStr || getTodayDateString());
+      return p ? `${p.dd}-${p.mm}-${p.yyyy}` : sanitizeFilename(dateStr);
     }
 
     function scheduleAutosave() {
@@ -980,10 +1220,14 @@
         } else {
           document.getElementById('dataExpedicao').value = getTodayDateString();
           document.getElementById('operacao').value = 'EXPEDIÇÃO';
+          state.reportNumber = getStoredNextReportNumber();
+          document.getElementById('reportNumber').value = state.reportNumber;
         }
       } catch (_) {
         document.getElementById('dataExpedicao').value = getTodayDateString();
         document.getElementById('operacao').value = 'EXPEDIÇÃO';
+        state.reportNumber = getStoredNextReportNumber();
+        document.getElementById('reportNumber').value = state.reportNumber;
       }
     }
 
@@ -1036,21 +1280,20 @@
       } else {
         container.innerHTML = list.map((item, idx) => {
           const isAvaria = item.condition === 'COM AVARIA';
-          const maxP = isAvaria ? 10 : 5;
-          const pCount = (item.photos || []).slice(0, maxP).filter(Boolean).length;
+          const pCount = Array.isArray(item.photos) ? item.photos.filter(Boolean).length : 0;
           return `
             <div class="app-card-alt rounded-xl p-4 space-y-3">
               <div class="flex items-start justify-between gap-2">
                 <div class="min-w-0">
                   <p class="font-mono-id text-sm font-bold truncate">
-                    ${item.fields?.idEquipamento || 'SEM ID'} • ${item.fields?.componente || 'SEM PEÇA'}
+                    ${item.reportNumber || '-'} • ${item.fields?.idEquipamento || 'SEM ID'} • ${item.fields?.componente || 'SEM PEÇA'}
                   </p>
                   <p class="app-helper truncate mt-0.5">
                     ${item.fields?.cliente || '-'} • Placa ${item.fields?.placa || '-'} • ${formatDateBR(item.fields?.dataExpedicao)}
                   </p>
                 </div>
                 <span class="shrink-0 px-2.5 py-1 rounded-full text-xs font-bold ${isAvaria ? 'bg-amber-500/20 text-amber-500 border border-amber-500/40' : 'bg-emerald-500/20 text-emerald-500 border border-emerald-500/40'}">
-                  ${isAvaria ? 'Com avaria' : 'Normal'} (${pCount}/${maxP})
+                  ${isAvaria ? 'Com avaria' : 'Sem avaria'} (${pCount} fotos)
                 </span>
               </div>
               <div class="flex flex-wrap items-center gap-2">
@@ -1105,8 +1348,7 @@
       state.id = null;
       if (!keepQueue) state.piecesQueue = [];
       state.condition = 'NORMAL';
-      state.photos = new Array(10).fill(null);
-      state.photoCaptions = [...DEFAULT_PHOTO_CAPTIONS];
+      state.photos = [];
       FORM_FIELDS.forEach(id => {
         const el = document.getElementById(id);
         if (!el) return;
@@ -1115,6 +1357,8 @@
         else el.value = '';
       });
       document.getElementById('componenteInput').value = '';
+      state.reportNumber = getStoredNextReportNumber();
+      document.getElementById('reportNumber').value = state.reportNumber;
       renderPiecesQueue();
       updateConditionUI();
       renderPhotosGrid();
@@ -1172,12 +1416,33 @@
     }
 
     // ==============================
-    // HELPERS E EXPORTAÇÃO WORD
+    // HELPERS E EXPORTAÇÃO WORD (PADRÃO VERTRANS V2.0)
     // ==============================
     function formatDateBR(dateStr) {
       if (!dateStr) return '-';
       const parts = dateStr.split('-');
       return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : dateStr.toUpperCase();
+    }
+
+    function formatDateDots(dateStr) {
+      if (!dateStr) return '-';
+      const parts = dateStr.split('-');
+      return parts.length === 3 ? `${parts[2]}.${parts[1]}.${parts[0]}` : dateStr.toUpperCase();
+    }
+
+    function formatDateExtensoPT(dateStr) {
+      if (!dateStr) return '-';
+      const months = ['JANEIRO','FEVEREIRO','MARÇO','ABRIL','MAIO','JUNHO','JULHO','AGOSTO','SETEMBRO','OUTUBRO','NOVEMBRO','DEZEMBRO'];
+      const parts = dateStr.split('-');
+      if (parts.length !== 3) return dateStr.toUpperCase();
+      const monthName = months[parseInt(parts[1], 10) - 1] || parts[1];
+      return `${parts[2]} DE ${monthName} DE ${parts[0]}`;
+    }
+
+    function formatDateFile(dateStr) {
+      if (!dateStr) return getTodayDateString().split('-').reverse().join('-');
+      const parts = dateStr.split('-');
+      return parts.length === 3 ? `${parts[2]}-${parts[1]}-${parts[0]}` : sanitizeFilename(dateStr);
     }
 
     function sanitizeFilename(str) {
@@ -1193,57 +1458,46 @@
     }
 
     function getAvariasText(record) {
-      if (record.condition === 'NORMAL') return 'NORMAL (SEM AVARIAS)';
+      if (record.condition === 'NORMAL') return 'SEM AVARIA';
       const desc = (record.fields.avariasDescricao || '').trim().toUpperCase();
       return desc ? `COM AVARIA - ${desc}` : 'COM AVARIA';
-    }
-
-    function getOrderedPairs(record) {
-      const f = record.fields;
-      return [
-        ['CLIENTE', (f.cliente || '-').toUpperCase()],
-        ['PROJETO', (f.projeto || '-').toUpperCase()],
-        ['NAVIO', (f.navio || '-').toUpperCase()],
-        ['COMPONENTE (PEÇA)', (f.componente || '-').toUpperCase()],
-        ['ID', (f.idEquipamento || '-').toUpperCase()],
-        ['OPERADOR', (f.operador || '-').toUpperCase()],
-        ['OPERAÇÃO', (f.operacao || 'EXPEDIÇÃO').toUpperCase()],
-        ['TRANSPORTADORA', (f.transportadora || '-').toUpperCase()],
-        ['DATA EXPEDIÇÃO', formatDateBR(f.dataExpedicao)],
-        ['PLACA', (f.placa || '-').toUpperCase()],
-        ['AVARIAS', getAvariasText(record)],
-        ['OBSERVAÇÃO', (f.observacao || 'SEM OBSERVAÇÕES ADICIONAIS.').toUpperCase()]
-      ];
     }
 
     async function exportToWord() {
       const record = collectFormData();
       saveCurrentToHistory(false);
-      await generateWordReport(record);
+      await generateWordReport(record, true);
     }
 
-    async function generateWordReport(record) {
+    async function generateWordReport(record, shouldIncrement = false) {
       const btn = document.getElementById('btnExportWord');
       const originalHtml = btn.innerHTML;
       btn.disabled = true;
       btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin text-lg"></i> Gerando relatório...';
 
-      const idClean = sanitizeFilename(record.fields.idEquipamento);
-      const dateClean = sanitizeFilename(record.fields.dataExpedicao || getTodayDateString());
-      const baseFilename = `RELATORIO_EXPEDICAO_${idClean}_${dateClean}`;
+      const numFile = String(record.reportNumber || '001/2026').replace(/\//g, '-').replace(/[^A-Z0-9_-]/gi, '').toUpperCase();
+      const placaOrId = sanitizeFilename(record.fields.placa || record.fields.idEquipamento || 'SEM_PLACA');
+      const dateFile = formatDateFile(record.fields.dataExpedicao || getTodayDateString());
+      const baseFilename = `RELATORIO_EXPEDICAO_${numFile}_${placaOrId}_${dateFile}`;
 
       try {
         if (window.docx) {
           await buildDocxFile(record, `${baseFilename}.docx`);
-          showToast('Relatório .docx gerado com sucesso.', 'check');
+          showToast('Relatório .docx (Vertrans) gerado!', 'check');
         } else {
           buildFallbackDocFile(record, `${baseFilename}.doc`);
-          showToast('Relatório Word (.doc) gerado.', 'check');
+          showToast('Relatório Word (.doc) gerado!', 'check');
+        }
+        if (shouldIncrement) {
+          incrementReportNumberAfterExport(record.reportNumber);
         }
       } catch (err) {
         console.error('Erro ao gerar .docx, usando fallback .doc:', err);
         buildFallbackDocFile(record, `${baseFilename}.doc`);
-        showToast('Relatório Word (.doc) gerado.', 'check');
+        showToast('Relatório Word (.doc) gerado!', 'check');
+        if (shouldIncrement) {
+          incrementReportNumberAfterExport(record.reportNumber);
+        }
       } finally {
         btn.disabled = false;
         btn.innerHTML = originalHtml;
@@ -1253,121 +1507,223 @@
     async function buildDocxFile(record, filename) {
       const {
         Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell,
-        WidthType, AlignmentType, BorderStyle, ShadingType, ImageRun
+        WidthType, AlignmentType, BorderStyle, ImageRun
       } = window.docx;
 
-      const isAvaria = record.condition === 'COM AVARIA';
-      const maxPhotos = isAvaria ? 10 : 5;
-      const orderedPairs = getOrderedPairs(record);
+      const f = record.fields;
+      const logoDataUrl = getActiveLogoDataUrl();
+      const reportNum = (record.reportNumber || '001/2026').toUpperCase();
+      const navioTitle = (f.navio || '-').toUpperCase();
+      const dataDots = formatDateDots(f.dataExpedicao);
+      const dataExtenso = formatDateExtensoPT(f.dataExpedicao);
 
-      const activePhotos = [];
-      for (let i = 0; i < maxPhotos; i++) {
-        if (record.photos[i]) {
-          activePhotos.push({
-            num: String(i + 1).padStart(2, '0'),
-            caption: (record.photoCaptions?.[i] || DEFAULT_PHOTO_CAPTIONS[i] || `FOTO ${String(i + 1).padStart(2, '0')}`).toUpperCase(),
-            dataUrl: record.photos[i]
-          });
-        }
-      }
+      const blackBorder = { style: BorderStyle.SINGLE, size: 6, color: '000000' };
+      const allBlackBorders = { top: blackBorder, bottom: blackBorder, left: blackBorder, right: blackBorder };
+      const noBorder = { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' };
+      const headerBottomLine = {
+        top: noBorder, left: noBorder, right: noBorder,
+        bottom: { style: BorderStyle.SINGLE, size: 8, color: '64748B' }
+      };
 
-      const borderThin = { style: BorderStyle.SINGLE, size: 4, color: 'CBD5E1' };
-      const allBorders = { top: borderThin, bottom: borderThin, left: borderThin, right: borderThin };
+      const makeHeaderCell = (text, widthPct) => new TableCell({
+        width: { size: widthPct, type: WidthType.PERCENTAGE },
+        borders: allBlackBorders,
+        margins: { top: 80, bottom: 80, left: 80, right: 80 },
+        children: [new Paragraph({
+          alignment: AlignmentType.CENTER,
+          children: [new TextRun({ text, bold: true, size: 17, color: '000000', font: 'Calibri' })]
+        })]
+      });
 
-      const rows = orderedPairs.map(([label, value]) => {
-        const isAvariaRow = label === 'AVARIAS';
-        const highlightBg = isAvariaRow ? (isAvaria ? 'FEF3C7' : 'DCFCE7') : null;
-        const highlightColor = isAvariaRow ? (isAvaria ? '92400E' : '166534') : '0F172A';
-        return new TableRow({
-          children: [
-            new TableCell({
-              width: { size: 36, type: WidthType.PERCENTAGE },
-              shading: { fill: '13263A', type: ShadingType.CLEAR },
-              borders: allBorders,
-              margins: { top: 95, bottom: 95, left: 140, right: 140 },
-              children: [new Paragraph({
-                children: [new TextRun({ text: `${label}:`, bold: true, color: 'FFFFFF', size: 20, font: 'Calibri' })]
-              })]
-            }),
-            new TableCell({
-              width: { size: 64, type: WidthType.PERCENTAGE },
-              shading: highlightBg ? { fill: highlightBg, type: ShadingType.CLEAR } : undefined,
-              borders: allBorders,
-              margins: { top: 95, bottom: 95, left: 140, right: 140 },
-              children: [new Paragraph({
-                children: [new TextRun({ text: value || '-', bold: isAvariaRow, color: highlightColor, size: 20, font: label === 'ID' || label === 'PLACA' ? 'Consolas' : 'Calibri' })]
-              })]
-            })
-          ]
-        });
+      const makeValueCell = (text, widthPct, mono = false) => new TableCell({
+        width: { size: widthPct, type: WidthType.PERCENTAGE },
+        borders: allBlackBorders,
+        margins: { top: 80, bottom: 80, left: 80, right: 80 },
+        children: [new Paragraph({
+          alignment: AlignmentType.CENTER,
+          children: [new TextRun({ text: (text || '-').toUpperCase(), size: 18, color: '000000', font: mono ? 'Consolas' : 'Calibri' })]
+        })]
       });
 
       const children = [
+        // Cabeçalho Vertrans (Logo à esquerda, Survey Report Nº / Navio - Data à direita)
+        new Table({
+          width: { size: 100, type: WidthType.PERCENTAGE },
+          rows: [
+            new TableRow({
+              children: [
+                new TableCell({
+                  width: { size: 50, type: WidthType.PERCENTAGE },
+                  borders: headerBottomLine,
+                  margins: { top: 40, bottom: 100, left: 0, right: 60 },
+                  children: [new Paragraph({
+                    children: [new ImageRun({ data: dataUrlToUint8Array(logoDataUrl), transformation: { width: 175, height: 44 } })]
+                  })]
+                }),
+                new TableCell({
+                  width: { size: 50, type: WidthType.PERCENTAGE },
+                  borders: headerBottomLine,
+                  margins: { top: 60, bottom: 100, left: 60, right: 0 },
+                  children: [
+                    new Paragraph({
+                      alignment: AlignmentType.RIGHT,
+                      children: [new TextRun({ text: `SURVEY REPORT Nº: ${reportNum}`, bold: true, size: 16, color: '475569', font: 'Calibri' })]
+                    }),
+                    new Paragraph({
+                      alignment: AlignmentType.RIGHT,
+                      children: [new TextRun({ text: `${navioTitle} – ${dataDots}`, bold: true, size: 16, color: '475569', font: 'Calibri' })]
+                    })
+                  ]
+                })
+              ]
+            })
+          ]
+        }),
+
+        // Subtítulo e data por extenso
         new Paragraph({
-          alignment: AlignmentType.CENTER,
-          spacing: { after: 60 },
-          shading: { fill: '13263A', type: ShadingType.CLEAR },
-          children: [new TextRun({ text: 'RELATÓRIO DE EXPEDIÇÃO', bold: true, size: 30, color: '60A5FA', font: 'Calibri' })]
+          spacing: { before: 220, after: 40 },
+          children: [new TextRun({ text: 'RELATÓRIO DE EXPEDIÇÃO:', bold: true, size: 24, color: '000000', font: 'Calibri' })]
         }),
         new Paragraph({
-          alignment: AlignmentType.CENTER,
-          spacing: { after: 220 },
-          children: [new TextRun({ text: 'EXPEDIÇÃO PORTUÁRIA • CONTROLE DE SAÍDAS DE CARRETAS - PORTO', bold: true, size: 18, color: '475569', font: 'Calibri' })]
+          spacing: { after: 100 },
+          children: [new TextRun({ text: dataExtenso, size: 20, color: '000000', font: 'Calibri' })]
         }),
         new Paragraph({
-          spacing: { before: 80, after: 120 },
-          children: [new TextRun({ text: '1. DADOS DA EXPEDIÇÃO', bold: true, size: 22, color: '13263A', font: 'Calibri' })]
+          spacing: { after: 140 },
+          children: [new TextRun({ text: `IDENTIFICAÇÃO: ${(f.idEquipamento || '-').toUpperCase()}`, bold: true, size: 20, color: '000000', font: 'Calibri' })]
         }),
-        new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, rows }),
-        new Paragraph({
-          spacing: { before: 280, after: 120 },
-          children: [new TextRun({ text: `2. REGISTRO FOTOGRÁFICO (${activePhotos.length} / ${maxPhotos} FOTOS)`, bold: true, size: 22, color: '13263A', font: 'Calibri' })]
+
+        // Tabela 1: TIPO (COMPONENTE) | ID / VOLUME | PLACA | PROJETO
+        new Table({
+          width: { size: 100, type: WidthType.PERCENTAGE },
+          rows: [
+            new TableRow({
+              children: [
+                makeHeaderCell('TIPO (COMPONENTE)', 28),
+                makeHeaderCell('ID / VOLUME', 24),
+                makeHeaderCell('PLACA', 20),
+                makeHeaderCell('PROJETO', 28)
+              ]
+            }),
+            new TableRow({
+              children: [
+                makeValueCell(f.componente || '-', 28),
+                makeValueCell(f.idEquipamento || '-', 24, true),
+                makeValueCell(f.placa || '-', 20, true),
+                makeValueCell(f.projeto || '-', 28)
+              ]
+            })
+          ]
+        }),
+
+        new Paragraph({ spacing: { before: 160, after: 0 }, text: '' }),
+
+        // Tabela 2: CLIENTE | OPERADOR | OPERAÇÃO | TRANSPORTADORA | DATA EXPEDIÇÃO | AVARIAS
+        new Table({
+          width: { size: 100, type: WidthType.PERCENTAGE },
+          rows: [
+            new TableRow({
+              children: [
+                makeHeaderCell('CLIENTE', 17),
+                makeHeaderCell('OPERADOR', 16),
+                makeHeaderCell('OPERAÇÃO', 15),
+                makeHeaderCell('TRANSPORTADORA', 18),
+                makeHeaderCell('DATA EXPEDIÇÃO', 16),
+                makeHeaderCell('AVARIAS', 18)
+              ]
+            }),
+            new TableRow({
+              children: [
+                makeValueCell(f.cliente || '-', 17),
+                makeValueCell(f.operador || '-', 16),
+                makeValueCell(f.operacao || 'EXPEDIÇÃO', 15),
+                makeValueCell(f.transportadora || '-', 18),
+                makeValueCell(formatDateBR(f.dataExpedicao), 16, true),
+                makeValueCell(getAvariasText(record), 18)
+              ]
+            })
+          ]
+        }),
+
+        new Paragraph({ spacing: { before: 140, after: 0 }, text: '' }),
+
+        // Bloco de OBSERVAÇÃO
+        new Table({
+          width: { size: 100, type: WidthType.PERCENTAGE },
+          rows: [
+            new TableRow({
+              children: [
+                new TableCell({
+                  width: { size: 100, type: WidthType.PERCENTAGE },
+                  borders: allBlackBorders,
+                  margins: { top: 70, bottom: 70, left: 100, right: 100 },
+                  children: [new Paragraph({
+                    children: [
+                      new TextRun({ text: 'OBSERVAÇÃO: ', bold: true, size: 18, color: '000000', font: 'Calibri' }),
+                      new TextRun({ text: (f.observacao || '-').toUpperCase(), size: 18, color: '000000', font: 'Calibri' })
+                    ]
+                  })]
+                })
+              ]
+            })
+          ]
         })
       ];
 
+      // Grade de fotos em 2 colunas (somente se houver fotos)
+      const activePhotos = (record.photos || []).filter(p => p && p.dataUrl);
       if (activePhotos.length > 0) {
+        children.push(new Paragraph({ spacing: { before: 200, after: 0 }, text: '' }));
         const photoRows = [];
         for (let i = 0; i < activePhotos.length; i += 2) {
-          const cells = [];
+          const imgCells = [];
+          const capCells = [];
           for (let j = 0; j < 2; j++) {
             const p = activePhotos[i + j];
             if (p) {
-              cells.push(new TableCell({
+              const num = String(i + j + 1).padStart(2, '0');
+              const captionText = (p.caption || `FOTO ${num}`).toUpperCase();
+              imgCells.push(new TableCell({
                 width: { size: 50, type: WidthType.PERCENTAGE },
-                borders: allBorders,
-                margins: { top: 100, bottom: 100, left: 100, right: 100 },
-                children: [
-                  new Paragraph({
-                    alignment: AlignmentType.CENTER,
-                    children: [new ImageRun({ data: dataUrlToUint8Array(p.dataUrl), transformation: { width: 255, height: 190 } })]
-                  }),
-                  new Paragraph({
-                    alignment: AlignmentType.CENTER,
-                    spacing: { before: 60 },
-                    children: [new TextRun({ text: `FOTO ${p.num} - ${p.caption}`, bold: true, size: 17, color: '13263A', font: 'Calibri' })]
-                  })
-                ]
+                borders: allBlackBorders,
+                margins: { top: 60, bottom: 60, left: 60, right: 60 },
+                children: [new Paragraph({
+                  alignment: AlignmentType.CENTER,
+                  children: [new ImageRun({ data: dataUrlToUint8Array(p.dataUrl), transformation: { width: 258, height: 192 } })]
+                })]
+              }));
+              capCells.push(new TableCell({
+                width: { size: 50, type: WidthType.PERCENTAGE },
+                borders: allBlackBorders,
+                margins: { top: 55, bottom: 55, left: 60, right: 60 },
+                children: [new Paragraph({
+                  alignment: AlignmentType.CENTER,
+                  children: [new TextRun({ text: captionText, bold: true, size: 17, color: '000000', font: 'Calibri' })]
+                })]
               }));
             } else {
-              cells.push(new TableCell({
+              imgCells.push(new TableCell({
                 width: { size: 50, type: WidthType.PERCENTAGE },
-                borders: allBorders,
+                borders: noBorder,
+                children: [new Paragraph({ text: '' })]
+              }));
+              capCells.push(new TableCell({
+                width: { size: 50, type: WidthType.PERCENTAGE },
+                borders: noBorder,
                 children: [new Paragraph({ text: '' })]
               }));
             }
           }
-          photoRows.push(new TableRow({ children: cells }));
+          photoRows.push(new TableRow({ children: imgCells }));
+          photoRows.push(new TableRow({ children: capCells }));
         }
         children.push(new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, rows: photoRows }));
-      } else {
-        children.push(new Paragraph({
-          children: [new TextRun({ text: 'NENHUMA FOTO ANEXADA A ESTE RELATÓRIO.', italics: true, color: '64748B', size: 20, font: 'Calibri' })]
-        }));
       }
 
       const doc = new Document({
         sections: [{
-          properties: { page: { margin: { top: 720, bottom: 720, left: 720, right: 720 } } },
+          properties: { page: { margin: { top: 640, bottom: 640, left: 640, right: 640 } } },
           children
         }]
       });
@@ -1386,46 +1742,32 @@
     }
 
     function buildFallbackDocFile(record, filename) {
-      const isAvaria = record.condition === 'COM AVARIA';
-      const maxPhotos = isAvaria ? 10 : 5;
-      const orderedPairs = getOrderedPairs(record);
-
-      const rowsHtml = orderedPairs.map(([label, value]) => {
-        const isAvariaRow = label === 'AVARIAS';
-        const valBg = isAvariaRow ? (isAvaria ? '#FEF3C7' : '#DCFCE7') : '#FFFFFF';
-        const valColor = isAvariaRow ? (isAvaria ? '#92400E' : '#166534') : '#0F172A';
-        return `
-          <tr>
-            <td style="width:36%; background:#13263a; color:#ffffff; font-weight:bold; padding:7px; border:1px solid #cbd5e1;">${label}:</td>
-            <td style="background:${valBg}; color:${valColor}; font-weight:${isAvariaRow ? 'bold' : 'normal'}; padding:7px; border:1px solid #cbd5e1;">${value}</td>
-          </tr>
-        `;
-      }).join('');
-
-      const activePhotos = [];
-      for (let i = 0; i < maxPhotos; i++) {
-        if (record.photos[i]) {
-          activePhotos.push({
-            num: String(i + 1).padStart(2, '0'),
-            caption: (record.photoCaptions?.[i] || DEFAULT_PHOTO_CAPTIONS[i] || `FOTO ${String(i + 1).padStart(2, '0')}`).toUpperCase(),
-            dataUrl: record.photos[i]
-          });
-        }
-      }
+      const f = record.fields;
+      const logoDataUrl = getActiveLogoDataUrl();
+      const reportNum = (record.reportNumber || '001/2026').toUpperCase();
+      const navioTitle = (f.navio || '-').toUpperCase();
+      const dataDots = formatDateDots(f.dataExpedicao);
+      const dataExtenso = formatDateExtensoPT(f.dataExpedicao);
+      const activePhotos = (record.photos || []).filter(p => p && p.dataUrl);
 
       let photosHtml = '';
       for (let i = 0; i < activePhotos.length; i += 2) {
         const p1 = activePhotos[i];
         const p2 = activePhotos[i + 1];
+        const c1 = (p1.caption || `FOTO ${String(i + 1).padStart(2, '0')}`).toUpperCase();
+        const c2 = p2 ? (p2.caption || `FOTO ${String(i + 2).padStart(2, '0')}`).toUpperCase() : '';
         photosHtml += `
           <tr>
-            <td style="width:50%; text-align:center; border:1px solid #cbd5e1; padding:8px;">
+            <td style="width:50%; text-align:center; border:1px solid #000000; padding:6px;">
               <img src="${p1.dataUrl}" width="260" style="max-width:100%; height:auto;" />
-              <div style="font-weight:bold; font-size:11px; margin-top:6px;">FOTO ${p1.num} - ${p1.caption}</div>
             </td>
-            <td style="width:50%; text-align:center; border:1px solid #cbd5e1; padding:8px;">
-              ${p2 ? `<img src="${p2.dataUrl}" width="260" style="max-width:100%; height:auto;" /><div style="font-weight:bold; font-size:11px; margin-top:6px;">FOTO ${p2.num} - ${p2.caption}</div>` : ''}
+            <td style="width:50%; text-align:center; ${p2 ? 'border:1px solid #000000;' : ''} padding:6px;">
+              ${p2 ? `<img src="${p2.dataUrl}" width="260" style="max-width:100%; height:auto;" />` : ''}
             </td>
+          </tr>
+          <tr>
+            <td style="text-align:center; font-weight:bold; font-size:11px; border:1px solid #000000; padding:5px;">${c1}</td>
+            <td style="text-align:center; font-weight:bold; font-size:11px; ${p2 ? 'border:1px solid #000000;' : ''} padding:5px;">${c2}</td>
           </tr>
         `;
       }
@@ -1433,14 +1775,61 @@
       const htmlContent = `
         <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
         <head><meta charset='utf-8'><title>RELATÓRIO DE EXPEDIÇÃO</title></head>
-        <body style="font-family:Calibri,Arial,sans-serif; text-transform:uppercase; color:#0f172a;">
-          <div style="background:#13263a; color:#60a5fa; padding:14px; text-align:center; font-size:18px; font-weight:bold;">
-            RELATÓRIO DE EXPEDIÇÃO
-          </div>
-          <h3 style="font-size:13px; margin-top:16px;">1. DADOS DA EXPEDIÇÃO</h3>
-          <table style="width:100%; border-collapse:collapse; font-size:12px;">${rowsHtml}</table>
-          <h3 style="font-size:13px; margin-top:18px;">2. REGISTRO FOTOGRÁFICO (${activePhotos.length} / ${maxPhotos} FOTOS)</h3>
-          ${activePhotos.length ? `<table style="width:100%; border-collapse:collapse;">${photosHtml}</table>` : '<p style="font-size:12px;">NENHUMA FOTO ANEXADA.</p>'}
+        <body style="font-family:Calibri,Arial,sans-serif; text-transform:uppercase; color:#000000;">
+          <table style="width:100%; border-collapse:collapse; border-bottom:1.5px solid #64748b; margin-bottom:14px;">
+            <tr>
+              <td style="width:50%; padding-bottom:8px;"><img src="${logoDataUrl}" height="42" /></td>
+              <td style="width:50%; text-align:right; font-size:10px; font-weight:bold; color:#475569; padding-bottom:8px;">
+                SURVEY REPORT Nº: ${reportNum}<br/>
+                ${navioTitle} – ${dataDots}
+              </td>
+            </tr>
+          </table>
+          <div style="font-size:15px; font-weight:bold; margin-bottom:4px;">RELATÓRIO DE EXPEDIÇÃO:</div>
+          <div style="font-size:12px; margin-bottom:10px;">${dataExtenso}</div>
+          <div style="font-size:12px; font-weight:bold; margin-bottom:12px;">IDENTIFICAÇÃO: ${(f.idEquipamento || '-').toUpperCase()}</div>
+
+          <table style="width:100%; border-collapse:collapse; font-size:11px; text-align:center; margin-bottom:12px;">
+            <tr>
+              <th style="border:1px solid #000000; padding:6px; width:28%;">TIPO (COMPONENTE)</th>
+              <th style="border:1px solid #000000; padding:6px; width:24%;">ID / VOLUME</th>
+              <th style="border:1px solid #000000; padding:6px; width:20%;">PLACA</th>
+              <th style="border:1px solid #000000; padding:6px; width:28%;">PROJETO</th>
+            </tr>
+            <tr>
+              <td style="border:1px solid #000000; padding:6px;">${(f.componente || '-').toUpperCase()}</td>
+              <td style="border:1px solid #000000; padding:6px; font-family:Consolas,monospace;">${(f.idEquipamento || '-').toUpperCase()}</td>
+              <td style="border:1px solid #000000; padding:6px; font-family:Consolas,monospace;">${(f.placa || '-').toUpperCase()}</td>
+              <td style="border:1px solid #000000; padding:6px;">${(f.projeto || '-').toUpperCase()}</td>
+            </tr>
+          </table>
+
+          <table style="width:100%; border-collapse:collapse; font-size:11px; text-align:center; margin-bottom:12px;">
+            <tr>
+              <th style="border:1px solid #000000; padding:6px;">CLIENTE</th>
+              <th style="border:1px solid #000000; padding:6px;">OPERADOR</th>
+              <th style="border:1px solid #000000; padding:6px;">OPERAÇÃO</th>
+              <th style="border:1px solid #000000; padding:6px;">TRANSPORTADORA</th>
+              <th style="border:1px solid #000000; padding:6px;">DATA EXPEDIÇÃO</th>
+              <th style="border:1px solid #000000; padding:6px;">AVARIAS</th>
+            </tr>
+            <tr>
+              <td style="border:1px solid #000000; padding:6px;">${(f.cliente || '-').toUpperCase()}</td>
+              <td style="border:1px solid #000000; padding:6px;">${(f.operador || '-').toUpperCase()}</td>
+              <td style="border:1px solid #000000; padding:6px;">${(f.operacao || 'EXPEDIÇÃO').toUpperCase()}</td>
+              <td style="border:1px solid #000000; padding:6px;">${(f.transportadora || '-').toUpperCase()}</td>
+              <td style="border:1px solid #000000; padding:6px;">${formatDateBR(f.dataExpedicao)}</td>
+              <td style="border:1px solid #000000; padding:6px;">${getAvariasText(record)}</td>
+            </tr>
+          </table>
+
+          <table style="width:100%; border-collapse:collapse; font-size:11px; margin-bottom:14px;">
+            <tr>
+              <td style="border:1px solid #000000; padding:6px;"><strong>OBSERVAÇÃO:</strong> ${(f.observacao || '-').toUpperCase()}</td>
+            </tr>
+          </table>
+
+          ${activePhotos.length > 0 ? `<table style="width:100%; border-collapse:collapse;">${photosHtml}</table>` : ''}
         </body>
         </html>
       `;
