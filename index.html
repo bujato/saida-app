@@ -297,7 +297,7 @@
       <div class="flex flex-col sm:flex-row gap-3">
         <div class="flex-1">
           <label for="qComponente" class="app-label block mb-1.5">Componente (Peça)</label>
-          <input type="text" id="qComponente"
+          <input type="text" id="qComponente" list="listaPecas" placeholder="Escolha da lista ou digite"
             class="app-input caps-value w-full px-3.5 py-2.5 rounded-xl font-medium" />
         </div>
         <div class="sm:self-end">
@@ -307,6 +307,8 @@
           </button>
         </div>
       </div>
+
+      <datalist id="listaPecas"></datalist>
 
       <!-- Lista de peças adicionadas (oculta quando vazia) -->
       <div id="piecesQueueList" class="hidden flex-wrap gap-2 pt-1"></div>
@@ -395,8 +397,9 @@
             </button>
           </div>
           <input type="text" id="dataExpedicao" name="dataExpedicao"
-            inputmode="numeric" maxlength="10" autocomplete="off"
+            inputmode="numeric" maxlength="10" autocomplete="off" placeholder="dd/mm/aaaa"
             class="app-input font-mono-id w-full px-3.5 py-2.5 rounded-xl font-medium" />
+          <p id="dataErro" class="hidden text-sm font-semibold text-red-500 mt-1" role="alert">Data inválida. Use dd/mm/aaaa.</p>
         </div>
 
         <!-- 10. Placa -->
@@ -606,6 +609,7 @@
       loadTheme();
       initLogoPreview();
       bindInputListeners();
+      document.getElementById('listaPecas').innerHTML = STANDARD_COMPONENTS.map(p => `<option value="${p}"></option>`).join('');
       loadDraft();
       renderPiecesQueue();
       updateConditionUI();
@@ -783,6 +787,7 @@
         el.addEventListener('input', () => {
           if (id === 'dataExpedicao') {
             el.value = formatDateMask(el.value);
+            validateDateField();
           } else if (el.type === 'text' || el.tagName === 'TEXTAREA') {
             forceUppercase(el);
           }
@@ -818,8 +823,22 @@
       return `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`;
     }
 
+    // Avisa quando a data está incompleta ou não existe (ex.: 31/02/2026)
+    function validateDateField() {
+      const el = document.getElementById('dataExpedicao');
+      const m = el.value.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+      let ok = !el.value;
+      if (m) {
+        const d = new Date(+m[3], +m[2] - 1, +m[1]);
+        ok = d.getDate() === +m[1] && d.getMonth() === +m[2] - 1;
+      }
+      document.getElementById('dataErro').classList.toggle('hidden', ok);
+      el.style.borderColor = ok ? '' : '#dc2626';
+    }
+
     function setToday(fieldId) {
       document.getElementById(fieldId).value = getTodayDateString();
+      validateDateField();
       scheduleAutosave();
       showToast('Data de hoje preenchida.', 'check');
     }
@@ -949,14 +968,16 @@
       const btnNormal = document.getElementById('btnNormal');
       const btnAvaria = document.getElementById('btnAvaria');
       const descWrap = document.getElementById('avariaDescWrapper');
+      btnNormal.setAttribute('aria-pressed', state.condition === 'NORMAL');
+      btnAvaria.setAttribute('aria-pressed', state.condition !== 'NORMAL');
 
       if (state.condition === 'NORMAL') {
         btnNormal.className = 'touch-btn px-4 rounded-xl border-2 border-[#1d8a68] bg-[#1d8a68] text-white shadow-md flex items-center justify-center gap-2.5 text-base font-bold transition active:scale-95';
-        btnAvaria.className = 'touch-btn px-4 rounded-xl border-2 app-card-alt flex items-center justify-center gap-2.5 text-base font-bold opacity-75 hover:opacity-100 transition active:scale-95';
+        btnAvaria.className = 'touch-btn px-4 rounded-xl border-2 border-[#dc2626]/60 text-red-500 flex items-center justify-center gap-2.5 text-base font-bold transition active:scale-95';
         descWrap.classList.add('hidden');
       } else {
         btnAvaria.className = 'touch-btn px-4 rounded-xl border-2 border-[#dc2626] bg-[#dc2626] text-white shadow-md flex items-center justify-center gap-2.5 text-base font-bold transition active:scale-95';
-        btnNormal.className = 'touch-btn px-4 rounded-xl border-2 app-card-alt flex items-center justify-center gap-2.5 text-base font-bold opacity-75 hover:opacity-100 transition active:scale-95';
+        btnNormal.className = 'touch-btn px-4 rounded-xl border-2 border-[#1d8a68]/60 text-emerald-500 flex items-center justify-center gap-2.5 text-base font-bold transition active:scale-95';
         descWrap.classList.remove('hidden');
       }
     }
@@ -999,6 +1020,9 @@
                 class="w-full h-full object-cover cursor-pointer" />
               <span class="font-mono-id absolute top-1.5 left-1.5 px-2 py-0.5 rounded bg-slate-950/90 text-white text-xs font-semibold border border-white/20">
                 FOTO ${num}
+              </span>
+              <span class="absolute top-1.5 right-1.5 px-2 py-0.5 rounded bg-[#1d8a68] text-white text-xs font-bold border border-white/40">
+                <i class="fa-solid fa-check"></i> Anexada
               </span>
               <div class="absolute bottom-1.5 inset-x-1.5 flex items-center gap-1">
                 <button type="button" onclick="openLightbox(${i})"
@@ -1048,14 +1072,6 @@
       });
     }
 
-    async function handleSinglePhoto(event, index) {
-      const file = event.target.files?.[0];
-      if (!file) return;
-      try {
-        state.photos[index] = await compressImage(file);
-        renderPhotosGrid();
-        scheduleAutosave();
-        showToast(`Foto ${String(index + 1).padStart(2, '0')} adicionada.`, 'check');
     async function handleAddPhotos(event) {
       const files = Array.from(event.target.files || []);
       if (!files.length) return;
@@ -1154,6 +1170,11 @@
         el.value = (id === 'operacao' && !val) ? 'EXPEDIÇÃO' : val;
       });
       renderPiecesQueue();
+      updateConditionUI();
+      renderPhotosGrid();
+      validateDateField();
+    }
+
     function parseDateParts(dateStr) {
       if (!dateStr) return null;
       const clean = String(dateStr).trim();
@@ -1362,6 +1383,7 @@
       renderPiecesQueue();
       updateConditionUI();
       renderPhotosGrid();
+      validateDateField();
       scheduleAutosave();
     }
 
@@ -1418,33 +1440,6 @@
     // ==============================
     // HELPERS E EXPORTAÇÃO WORD (PADRÃO VERTRANS V2.0)
     // ==============================
-    function formatDateBR(dateStr) {
-      if (!dateStr) return '-';
-      const parts = dateStr.split('-');
-      return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : dateStr.toUpperCase();
-    }
-
-    function formatDateDots(dateStr) {
-      if (!dateStr) return '-';
-      const parts = dateStr.split('-');
-      return parts.length === 3 ? `${parts[2]}.${parts[1]}.${parts[0]}` : dateStr.toUpperCase();
-    }
-
-    function formatDateExtensoPT(dateStr) {
-      if (!dateStr) return '-';
-      const months = ['JANEIRO','FEVEREIRO','MARÇO','ABRIL','MAIO','JUNHO','JULHO','AGOSTO','SETEMBRO','OUTUBRO','NOVEMBRO','DEZEMBRO'];
-      const parts = dateStr.split('-');
-      if (parts.length !== 3) return dateStr.toUpperCase();
-      const monthName = months[parseInt(parts[1], 10) - 1] || parts[1];
-      return `${parts[2]} DE ${monthName} DE ${parts[0]}`;
-    }
-
-    function formatDateFile(dateStr) {
-      if (!dateStr) return getTodayDateString().split('-').reverse().join('-');
-      const parts = dateStr.split('-');
-      return parts.length === 3 ? `${parts[2]}-${parts[1]}-${parts[0]}` : sanitizeFilename(dateStr);
-    }
-
     function sanitizeFilename(str) {
       return (str || 'SEM_ID').toUpperCase().replace(/[^A-Z0-9_-]/g, '_').replace(/_+/g, '_').slice(0, 40);
     }
